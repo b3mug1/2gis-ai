@@ -12,17 +12,38 @@ class OAuthProviderService:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
-    def get_google_auth_url(self, redirect_uri: str) -> str:
+    def validate_redirect_uri(self, redirect_uri: str) -> str:
+        parsed = urllib.parse.urlparse(redirect_uri.strip())
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise AuthenticationError("Invalid OAuth redirect_uri")
+        origin = f"{parsed.scheme}://{parsed.netloc}".lower()
+        allowed_origins = {
+            o.strip().rstrip("/").lower()
+            for o in self._settings.frontend_origins.split(",")
+            if o.strip()
+        }
+        if origin not in allowed_origins:
+            raise AuthenticationError("OAuth redirect_uri origin is not allowed")
+        if not (
+            parsed.path.startswith("/callback/") or parsed.path.startswith("/auth/callback/")
+        ):
+            raise AuthenticationError("Invalid OAuth callback path")
+        return redirect_uri.strip()
+
+    def get_google_auth_url(self, redirect_uri: str, state: str | None = None) -> str:
         if not self._settings.google_client_id:
             raise AuthenticationError("Google OAuth is not configured on server")
+        safe_redirect = self.validate_redirect_uri(redirect_uri)
         params = {
             "client_id": self._settings.google_client_id,
-            "redirect_uri": redirect_uri,
+            "redirect_uri": safe_redirect,
             "response_type": "code",
             "scope": "openid email profile",
             "access_type": "offline",
             "prompt": "select_account",
         }
+        if state:
+            params["state"] = state
         return f"https://accounts.google.com/o/oauth2/v2/auth?{urllib.parse.urlencode(params)}"
 
     async def fetch_google_user(self, code: str, redirect_uri: str) -> dict[str, str]:
@@ -65,14 +86,17 @@ class OAuthProviderService:
 
             return {"oauth_id": oauth_id, "email": email, "full_name": full_name}
 
-    def get_github_auth_url(self, redirect_uri: str) -> str:
+    def get_github_auth_url(self, redirect_uri: str, state: str | None = None) -> str:
         if not self._settings.github_client_id:
             raise AuthenticationError("GitHub OAuth is not configured on server")
+        safe_redirect = self.validate_redirect_uri(redirect_uri)
         params = {
             "client_id": self._settings.github_client_id,
-            "redirect_uri": redirect_uri,
+            "redirect_uri": safe_redirect,
             "scope": "user:email",
         }
+        if state:
+            params["state"] = state
         return f"https://github.com/login/oauth/authorize?{urllib.parse.urlencode(params)}"
 
     async def fetch_github_user(self, code: str, redirect_uri: str) -> dict[str, str]:

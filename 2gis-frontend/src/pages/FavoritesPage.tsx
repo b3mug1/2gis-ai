@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { timeAgo } from "@/utils/format";
+import { timeAgo, sanitizeExternalUrl } from "@/utils/format";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/utils/cn";
 
@@ -203,9 +203,9 @@ export function FavoritesPage() {
                     </span>
                   </div>
 
-                  {payload.url_2gis && (
+                  {sanitizeExternalUrl(payload.url_2gis) && (
                     <a
-                      href={payload.url_2gis}
+                      href={sanitizeExternalUrl(payload.url_2gis)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-medium text-[hsl(var(--primary))] hover:underline"

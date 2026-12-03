@@ -18,6 +18,7 @@ export interface LoginRequest {
 export interface OAuthLoginRequest {
   code: string;
   redirect_uri: string;
+  state?: string;
 }
 
 export interface OAuthUrlResponse {

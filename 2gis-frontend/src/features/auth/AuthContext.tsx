@@ -24,7 +24,7 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (data: LoginRequest) => Promise<void>;
   register: (data: RegisterRequest) => Promise<void>;
-  oauthLogin: (provider: string, code: string, redirectUri: string) => Promise<void>;
+  oauthLogin: (provider: string, code: string, redirectUri: string, state?: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -73,8 +73,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const oauthLogin = useCallback(
-    async (provider: string, code: string, redirectUri: string) => {
-      const res = await authService.oauthLogin(provider, { code, redirect_uri: redirectUri });
+    async (provider: string, code: string, redirectUri: string, state?: string) => {
+      const res = await authService.oauthLogin(provider, {
+        code,
+        redirect_uri: redirectUri,
+        state,
+      });
       handleAuthResponse(res);
     },
     [handleAuthResponse]

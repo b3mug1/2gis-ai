@@ -14,6 +14,7 @@ export function OAuthCallbackPage() {
 
   const provider = (params?.provider as string) || "";
   const code = searchParams.get("code");
+  const state = searchParams.get("state") || undefined;
   const errorParam = searchParams.get("error");
   const errorDescription = searchParams.get("error_description");
 
@@ -42,7 +43,7 @@ export function OAuthCallbackPage() {
 
     const redirectUri = `${window.location.origin}${window.location.pathname}`;
 
-    oauthLogin(provider, code, redirectUri)
+    oauthLogin(provider, code, redirectUri, state)
       .then(() => {
         setStatus("success");
         setTimeout(() => navigate("/"), 1000);
@@ -55,7 +56,7 @@ export function OAuthCallbackPage() {
         );
         setTimeout(() => navigate("/login"), 3000);
       });
-  }, [code, provider, initialError, oauthLogin, navigate]);
+  }, [code, provider, state, initialError, oauthLogin, navigate]);
 
   const providerDisplayName = provider ? provider.charAt(0).toUpperCase() + provider.slice(1) : "";
 

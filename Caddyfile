@@ -1,5 +1,18 @@
+(security_headers) {
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "geolocation=(self), microphone=(self), camera=()"
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://maps.api.2gis.ru; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://maps.api.2gis.ru; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.2gis.com https://*.2gis.ru https://*.tile.openstreetmap.org https://images.unsplash.com; connect-src 'self' https://maps.api.2gis.ru https://catalog.api.2gis.com https://router.project-osrm.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        -Server
+    }
+}
+
 maps.b3mug1.dev {
     encode gzip zstd
+    import security_headers
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
     handle_path /api/* {
         reverse_proxy api:8000
@@ -12,6 +25,7 @@ maps.b3mug1.dev {
 
 :80 {
     encode gzip zstd
+    import security_headers
 
     handle_path /api/* {
         reverse_proxy api:8000
@@ -21,4 +35,3 @@ maps.b3mug1.dev {
         reverse_proxy frontend:80
     }
 }
-

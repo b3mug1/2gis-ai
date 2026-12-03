@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+import secrets
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy.exc import IntegrityError
@@ -45,11 +47,13 @@ class AuthService:
         users: UserRepository,
         refresh_tokens: RefreshTokenRepository,
         settings: Settings,
+        cache: Any | None = None,
     ) -> None:
         self._session = session
         self._users = users
         self._refresh_tokens = refresh_tokens
         self._settings = settings
+        self._cache = cache
 
     async def register(self, request: RegisterRequest) -> AuthResult:
         async with self._session.begin():
@@ -81,23 +85,39 @@ class AuthService:
             tokens = await self._issue_tokens(existing["id"])
         return AuthResult(user=self._to_user_response(user_profile), tokens=tokens)
 
-    def get_oauth_url(self, provider: str, redirect_uri: str) -> str:
+    async def get_oauth_url(self, provider: str, redirect_uri: str) -> str:
         provider_name = provider.lower()
         oauth_service = OAuthProviderService(self._settings)
+        state = secrets.token_urlsafe(32)
+        if self._cache is not None and hasattr(self._cache, "set_json"):
+            await self._cache.set_json(
+                f"oauth_state:{state}", {"provider": provider_name}, ttl_seconds=600
+            )
         if provider_name == "google":
-            return oauth_service.get_google_auth_url(redirect_uri)
+            return oauth_service.get_google_auth_url(redirect_uri, state=state)
         elif provider_name == "github":
-            return oauth_service.get_github_auth_url(redirect_uri)
+            return oauth_service.get_github_auth_url(redirect_uri, state=state)
         else:
             raise ValidationAppError(f"Unsupported OAuth provider: {provider}")
 
-    async def oauth_login(self, provider: str, code: str, redirect_uri: str) -> AuthResult:
+    async def oauth_login(
+        self, provider: str, code: str, redirect_uri: str, state: str | None = None
+    ) -> AuthResult:
         provider_name = provider.lower()
         oauth_service = OAuthProviderService(self._settings)
+        safe_redirect = oauth_service.validate_redirect_uri(redirect_uri)
+        if self._cache is not None and hasattr(self._cache, "get_json"):
+            if not state:
+                raise AuthenticationError("Missing OAuth state")
+            cached_state = await self._cache.get_json(f"oauth_state:{state}")
+            if not cached_state or cached_state.get("provider") != provider_name:
+                raise AuthenticationError("Invalid or expired OAuth state")
+            if hasattr(self._cache, "delete"):
+                await self._cache.delete(f"oauth_state:{state}")
         if provider_name == "google":
-            oauth_user = await oauth_service.fetch_google_user(code, redirect_uri)
+            oauth_user = await oauth_service.fetch_google_user(code, safe_redirect)
         elif provider_name == "github":
-            oauth_user = await oauth_service.fetch_github_user(code, redirect_uri)
+            oauth_user = await oauth_service.fetch_github_user(code, safe_redirect)
         else:
             raise ValidationAppError(f"Unsupported OAuth provider: {provider}")
 
@@ -165,6 +185,9 @@ class AuthService:
             user_profile = await self._users.get_by_id(token_row["user_id"])
             if user_profile is None:
                 raise AuthenticationError("User not found")
+            if not user_profile.is_active:
+                await self._refresh_tokens.revoke(token_hash)
+                raise AuthenticationError("Account is inactive")
             await self._refresh_tokens.revoke(token_hash)
             tokens = await self._issue_tokens(token_row["user_id"])
         return AuthResult(user=self._to_user_response(user_profile), tokens=tokens)

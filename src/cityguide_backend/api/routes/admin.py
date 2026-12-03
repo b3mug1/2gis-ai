@@ -307,7 +307,7 @@ async def run_system_diagnostics(
                 "category": "AI Engine",
                 "status": "passed" if key else "failed",
                 "latency_ms": ms,
-                "details": f"Model '{model_name}' configured with key ({key[:6]}...).",
+                "details": f"Model '{model_name}' configured and API key present.",
             }
         )
     except Exception as exc:
@@ -334,7 +334,7 @@ async def run_system_diagnostics(
                 "category": "Maps & Data",
                 "status": "passed" if tw_key else "failed",
                 "latency_ms": ms,
-                "details": f"2GIS catalog API key verified ({tw_key[:8]}...).",
+                "details": "2GIS catalog API key configured.",
             }
         )
     except Exception as exc:

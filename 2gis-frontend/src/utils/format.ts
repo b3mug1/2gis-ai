@@ -51,3 +51,12 @@ export function truncate(str: string, length = 120): string {
   if (str.length <= length) return str;
   return str.slice(0, length) + "…";
 }
+
+export function sanitizeExternalUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+    return trimmed;
+  }
+  return undefined;
+}

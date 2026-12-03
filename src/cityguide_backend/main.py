@@ -38,6 +38,12 @@ from cityguide_backend.infrastructure.repositories import SqlAlchemyUserReposito
 async def lifespan(app: FastAPI):
     settings: Settings = app.state.settings
     configure_logging(settings.log_level)
+    if settings.app_env == "production":
+        insecure_secrets = {"", "change-me", "change-me-in-production"}
+        if settings.jwt_secret_key in insecure_secrets or len(settings.jwt_secret_key) < 32:
+            raise RuntimeError(
+                "JWT_SECRET_KEY must be set to a strong secret (>= 32 chars) in production"
+            )
     app.state.engine = create_engine(settings)
     app.state.session_factory = create_session_factory(app.state.engine)
     app.state.http_client = httpx.AsyncClient(headers={"User-Agent": settings.app_name})
@@ -68,7 +74,15 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+    is_prod = settings.app_env == "production"
+    app = FastAPI(
+        title=settings.app_name,
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
+    )
     app.state.settings = settings
     allowed_origins = [
         origin.strip() for origin in settings.frontend_origins.split(",") if origin.strip()
@@ -77,8 +91,8 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=allowed_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
     )
 
     @app.middleware("http")

@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/utils/cn";
-import { formatDistance } from "@/utils/format";
+import { formatDistance, sanitizeExternalUrl } from "@/utils/format";
 import { Rating } from "@/components/shared/Rating";
 import { PriceBadge } from "@/components/shared/PriceBadge";
 import type { PlaceRecommendation } from "@/types/api";
@@ -297,9 +297,9 @@ export function PlaceCard({
               </Button>
             )}
 
-            {place.url && (
+            {sanitizeExternalUrl(place.url) && (
               <a
-                href={place.url}
+                href={sanitizeExternalUrl(place.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-7 items-center gap-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-2.5 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--secondary))]"

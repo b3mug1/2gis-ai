@@ -56,7 +56,7 @@ async def get_oauth_url(
     redirect_uri: str,
     service: AuthService = Depends(get_auth_service),
 ) -> OAuthUrlResponse:
-    url = service.get_oauth_url(provider, redirect_uri)
+    url = await service.get_oauth_url(provider, redirect_uri)
     return OAuthUrlResponse(url=url)
 
 
@@ -66,5 +66,7 @@ async def oauth_login(
     payload: OAuthLoginRequest,
     service: AuthService = Depends(get_auth_service),
 ) -> AuthResponse:
-    result = await service.oauth_login(provider, payload.code, payload.redirect_uri)
+    result = await service.oauth_login(
+        provider, payload.code, payload.redirect_uri, state=payload.state
+    )
     return AuthResponse(user=result.user, tokens=result.tokens)

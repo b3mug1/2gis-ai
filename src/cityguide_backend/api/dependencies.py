@@ -54,6 +54,7 @@ def get_auth_service(
         users=SqlAlchemyUserRepository(session),
         refresh_tokens=SqlAlchemyRefreshTokenRepository(session),
         settings=request.app.state.settings,
+        cache=getattr(request.app.state, "cache", None),
     )
 
 

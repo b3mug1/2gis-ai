@@ -30,9 +30,21 @@ class LoginRequest(BaseModel):
     password: str
 
 
+def _validate_http_url(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if not cleaned.startswith(("https://", "http://")):
+        raise ValueError("URL must start with https:// or http://")
+    return cleaned
+
+
 class OAuthLoginRequest(BaseModel):
-    code: str
-    redirect_uri: str
+    code: str = Field(min_length=1, max_length=2048)
+    redirect_uri: str = Field(min_length=1, max_length=2048)
+    state: str | None = Field(default=None, max_length=512)
 
 
 class OAuthUrlResponse(BaseModel):
@@ -132,6 +144,11 @@ class PlaceRecommendationSchema(BaseModel):
     url: str | None = None
     photos: list[str] = Field(default_factory=list)
 
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value: str | None) -> str | None:
+        return _validate_http_url(value)
+
 
 class SuggestResponse(BaseModel):
     suggestions: list[str]
@@ -151,7 +168,7 @@ class SearchResponse(BaseModel):
 
 class ComparePlacesRequest(BaseModel):
     place_ids: list[str] = Field(default_factory=list, max_length=6)
-    places: list[PlaceRecommendationSchema] | None = None
+    places: list[PlaceRecommendationSchema] | None = Field(default=None, max_length=6)
     user_query: str | None = Field(default=None, max_length=500)
     locale: str = Field(default="ru")
 
@@ -179,6 +196,16 @@ class FavoriteCreateRequest(BaseModel):
     place_name: str = Field(min_length=1, max_length=255)
     payload: dict[str, Any]
     note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("payload")
+    @classmethod
+    def validate_payload_urls(cls, value: dict[str, Any]) -> dict[str, Any]:
+        for key in ("url", "url_2gis"):
+            if key in value and value[key] is not None:
+                if not isinstance(value[key], str):
+                    raise ValueError(f"{key} must be a string")
+                _validate_http_url(value[key])
+        return value
 
 
 class FavoriteResponse(BaseModel):

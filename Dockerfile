@@ -8,14 +8,19 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential curl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && addgroup --system appgroup \
+    && adduser --system --ingroup appgroup appuser
 
 COPY pyproject.toml README.md alembic.ini /app/
 COPY src /app/src
 COPY alembic /app/alembic
 
 RUN pip install --no-cache-dir uv \
-    && uv pip install --system --no-cache-dir -e .
+    && uv pip install --system --no-cache-dir -e . \
+    && chown -R appuser:appgroup /app
+
+USER appuser
 
 EXPOSE 8000
 
