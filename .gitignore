@@ -31,3 +31,5 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+2gis-frontend/dist/
