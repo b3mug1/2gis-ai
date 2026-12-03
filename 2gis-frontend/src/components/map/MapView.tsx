@@ -7,6 +7,8 @@ import { MapModal } from "@/components/map/MapModal";
 interface MapViewProps {
   places: PlaceRecommendation[];
   center?: { lat: number; lng: number };
+  selectedPlaceId?: string | null;
+  onSelectPlace?: (placeId: string) => void;
 }
 
 declare global {
@@ -26,6 +28,7 @@ declare global {
 interface DGMap {
   remove(): void;
   fitBounds(bounds: DGBounds | unknown, opts?: Record<string, unknown>): void;
+  panTo?(coords: [number, number]): void;
 }
 interface DGMarker {
   addTo(map: DGMap): DGMarker;
@@ -56,17 +59,21 @@ function escapeHtml(value: string): string {
   });
 }
 
-export function MapView({ places, center }: MapViewProps) {
+export function MapView({ places, center, selectedPlaceId, onSelectPlace }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<DGMap | null>(null);
+  const markersMapRef = useRef<Map<string, { marker: DGMarker; lat: number; lng: number }>>(new Map());
   const [selectedRoutePlace, setSelectedRoutePlace] = useState<PlaceRecommendation | null>(null);
 
-  const handleBuildRoute = useCallback((placeId: string) => {
-    const found = places.find((p) => p.place_id === placeId);
-    if (found) {
-      setSelectedRoutePlace(found);
-    }
-  }, [places]);
+  const handleBuildRoute = useCallback(
+    (placeId: string) => {
+      const found = places.find((p) => p.place_id === placeId);
+      if (found) {
+        setSelectedRoutePlace(found);
+      }
+    },
+    [places]
+  );
 
   useEffect(() => {
     window.__2gisBuildRoute = handleBuildRoute;
@@ -88,11 +95,13 @@ export function MapView({ places, center }: MapViewProps) {
         mapRef.current.remove();
         mapRef.current = null;
       }
+      markersMapRef.current.clear();
 
       const validPlaces = places.filter((p) => p.latitude != null && p.longitude != null);
-      const mapCenter = validPlaces.length > 0
-        ? { lat: validPlaces[0].latitude!, lng: validPlaces[0].longitude! }
-        : center ?? ASTANA_CENTER;
+      const mapCenter =
+        validPlaces.length > 0
+          ? { lat: validPlaces[0].latitude!, lng: validPlaces[0].longitude! }
+          : center ?? ASTANA_CENTER;
 
       const map = window.DG.map(containerRef.current, {
         center: [mapCenter.lat, mapCenter.lng],
@@ -113,14 +122,14 @@ export function MapView({ places, center }: MapViewProps) {
         const safeAddress = place.address ? escapeHtml(place.address) : "";
         const safePlaceId = escapeHtml(place.place_id);
         const popupContent = `
-          <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;padding:6px;min-width:200px;background:#052659;color:#C1E8FF;border-radius:12px;">
-            <strong style="font-size:13px;font-weight:700;color:#C1E8FF;display:block;margin-bottom:3px;line-height:1.3;">${safeName}</strong>
-            ${safeAddress ? `<p style="font-size:11px;color:#7DA0CA;margin:0 0 8px 0;line-height:1.3;">${safeAddress}</p>` : ""}
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
-              ${place.rating ? `<span style="font-size:12px;font-weight:700;color:#C1E8FF;">★ ${place.rating.toFixed(1)}</span>` : "<span></span>"}
+          <div style="font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;padding:10px 12px;min-width:210px;max-width:260px;">
+            <div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:2px;line-height:1.35;">${safeName}</div>
+            ${safeAddress ? `<p style="font-size:11px;color:#64748B;margin:0 0 8px 0;line-height:1.35;">${safeAddress}</p>` : ""}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #E2E8F0;">
+              ${place.rating ? `<span style="font-size:12px;font-weight:600;color:#111827;">★ ${place.rating.toFixed(1)}</span>` : "<span></span>"}
               <button
                 onclick="window.__2gisBuildRoute && window.__2gisBuildRoute('${safePlaceId}')"
-                style="background:#C1E8FF;color:#021024;border:none;padding:5px 10px;border-radius:9999px;font-size:11px;font-weight:700;cursor:pointer;transition:transform 0.15s;"
+                style="background:#2563EB;color:#FFFFFF;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;"
               >
                 Маршрут
               </button>
@@ -128,15 +137,17 @@ export function MapView({ places, center }: MapViewProps) {
           </div>
         `;
 
-        const popup = window.DG.popup({ minWidth: 180 }).setContent(popupContent);
+        const popup = window.DG.popup({ minWidth: 200 }).setContent(popupContent);
         const marker = window.DG.marker([lat, lng], { clickable: true })
           .addTo(map)
           .bindPopup(popup);
 
         marker.on("click", () => {
           marker.openPopup();
+          onSelectPlace?.(place.place_id);
         });
 
+        markersMapRef.current.set(place.place_id, { marker, lat, lng });
         markers.push(marker);
       });
 
@@ -144,7 +155,9 @@ export function MapView({ places, center }: MapViewProps) {
         try {
           const group = window.DG.featureGroup(markers);
           map.fitBounds(group.getBounds(), { padding: [40, 40] });
-        } catch {}
+        } catch {
+          // ignore fitBounds error when single point or unmounted
+        }
       }
     }
 
@@ -168,17 +181,32 @@ export function MapView({ places, center }: MapViewProps) {
       if (scriptElement?.onload === initMap) scriptElement.onload = null;
       mapRef.current?.remove();
       mapRef.current = null;
+      markersMapRef.current.clear();
     };
-  }, [places, center]);
+  }, [places, center, onSelectPlace]);
+
+  // Pan & open popup when selectedPlaceId changes from list
+  useEffect(() => {
+    if (!selectedPlaceId || !mapRef.current) return;
+    const entry = markersMapRef.current.get(selectedPlaceId);
+    if (entry) {
+      try {
+        mapRef.current.panTo?.([entry.lat, entry.lng]);
+        entry.marker.openPopup();
+      } catch {
+        // ignore if map not ready
+      }
+    }
+  }, [selectedPlaceId]);
 
   return (
     <>
-      <div className="w-full h-full rounded-[1.5rem] overflow-hidden border border-[hsl(var(--border))] relative shadow-lg bg-[hsl(var(--card))]">
-        <div ref={containerRef} className="w-full h-full cursor-pointer" />
+      <div className="relative h-full w-full overflow-hidden rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))]">
+        <div ref={containerRef} className="h-full w-full cursor-pointer" />
         {places.length === 0 && (
-          <div className="pointer-events-none absolute bottom-4 left-4 right-4 z-10 flex items-center justify-between rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.85)] px-4 py-2 text-xs font-medium text-[hsl(var(--muted-foreground))] backdrop-blur-md">
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.92)] px-3 py-2 text-xs font-medium text-[hsl(var(--muted-foreground))] shadow-xs backdrop-blur-sm">
             <span>Астана · Интерактивная карта 2GIS</span>
-            <span className="text-[hsl(var(--primary))] font-semibold">Live</span>
+            <span className="text-[11px] font-semibold text-[hsl(var(--primary))]">Готова к поиску</span>
           </div>
         )}
       </div>

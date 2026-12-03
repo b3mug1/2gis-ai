@@ -1,19 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MapPin } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 export function TypingIndicator() {
   return (
-    <div className="flex items-center gap-2 px-4 py-2">
-      <div className="w-6 h-6 rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] flex items-center justify-center text-xs shrink-0">
-        <MapPin className="w-3.5 h-3.5" />
+    <div className="flex items-center gap-3 py-1">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">
+        <Sparkles className="h-3.5 w-3.5" />
       </div>
-      <div className="flex items-center gap-1 bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] rounded-md px-3 py-2">
+      <div className="flex items-center gap-1 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2.5">
         {[0, 1, 2].map((i) => (
           <motion.span
             key={i}
-            className="w-1.5 h-1.5 rounded-full bg-muted-foreground/60"
+            className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--muted-foreground)/0.6)]"
             animate={{ y: [0, -3, 0] }}
             transition={{
               duration: 0.6,

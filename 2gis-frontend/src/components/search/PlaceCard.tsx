@@ -25,16 +25,28 @@ import { useLanguage } from "@/context/LanguageContext";
 import { PhotoCarousel } from "@/components/search/PhotoCarousel";
 import { MapModal } from "@/components/map/MapModal";
 import { useAuth } from "@/features/auth/AuthContext";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 interface PlaceCardProps {
   place: PlaceRecommendation;
   isTop?: boolean;
   index?: number;
   isCompared?: boolean;
+  isSelected?: boolean;
+  onSelectPlace?: (placeId: string) => void;
   onToggleCompare?: () => void;
 }
 
-export function PlaceCard({ place, isTop = false, index = 0, isCompared = false, onToggleCompare }: PlaceCardProps) {
+export function PlaceCard({
+  place,
+  isTop = false,
+  index = 0,
+  isCompared = false,
+  isSelected = false,
+  onSelectPlace,
+  onToggleCompare,
+}: PlaceCardProps) {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const { data: favorites } = useFavorites();
@@ -99,178 +111,203 @@ export function PlaceCard({ place, isTop = false, index = 0, isCompared = false,
   return (
     <>
       <motion.article
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.04, duration: 0.2 }}
+        transition={{ delay: index * 0.03, duration: 0.18 }}
+        onClick={() => hasMap && onSelectPlace?.(place.place_id)}
         className={cn(
-          "group overflow-hidden rounded-[1.5rem] border bg-[hsl(var(--card))] shadow-[0_18px_50px_-34px_hsl(0_0%_0%/0.45)] transition-all duration-200 hover:-translate-y-0.5",
-          isTop ? "border-[hsl(var(--primary))]" : "border-[hsl(var(--border))]"
+          "group relative overflow-hidden rounded-xl border bg-[hsl(var(--card))] transition-all duration-150",
+          hasMap && "cursor-pointer",
+          isSelected
+            ? "border-[hsl(var(--primary))] ring-2 ring-[hsl(var(--primary)/0.15)] shadow-sm"
+            : isTop
+            ? "border-[hsl(var(--primary)/0.45)] shadow-xs"
+            : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.4)]"
         )}
       >
-        {isTop && (
-          <div className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-[hsl(var(--primary))] px-2.5 py-1 text-[11px] font-semibold text-[hsl(var(--primary-foreground))] shadow-sm">
-            <Sparkles className="h-3 w-3" />
-            {t.placeCard.topPickBadge}
-          </div>
-        )}
-
         {photos.length > 0 && <PhotoCarousel photos={photos} name={place.name} />}
 
-        <div className="space-y-4 p-4">
-          <div className={cn("flex items-start justify-between gap-4", isTop && photos.length === 0 ? "pr-24" : "")}>
-            <div className="min-w-0">
-              <h3
-                className={cn(
-                  "mb-1 line-clamp-2 text-sm font-semibold tracking-tight text-foreground transition-colors group-hover:text-[hsl(var(--primary))]",
-                  isTop && "text-base"
+        <div className="space-y-3 p-4">
+          {/* Header Row */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3
+                  className={cn(
+                    "line-clamp-1 text-sm font-semibold tracking-tight text-[hsl(var(--foreground))] transition-colors group-hover:text-[hsl(var(--primary))]",
+                    isTop && "text-base"
+                  )}
+                >
+                  {place.name}
+                </h3>
+                {isTop && (
+                  <Badge variant="primary" className="gap-1">
+                    <Sparkles className="h-2.5 w-2.5" />
+                    {t.placeCard.topPickBadge}
+                  </Badge>
                 )}
-              >
-                {place.name}
-              </h3>
+              </div>
+
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <Rating value={place.rating} />
                 <PriceBadge level={place.price_category} />
                 {place.categories[0] && (
-                  <span className="rounded-full bg-[hsl(var(--secondary))] px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  <span className="rounded-md bg-[hsl(var(--secondary))] px-1.5 py-0.5 text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
                     {place.categories[0]}
                   </span>
                 )}
               </div>
             </div>
+
+            <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+              <span className="rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-[hsl(var(--muted-foreground))]">
+                {confidencePct}%
+              </span>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] cursor-pointer"
+                aria-label={t.placeCard.share}
+                title={t.placeCard.share}
+              >
+                <Share2 className={cn("h-3.5 w-3.5", copied && "text-[hsl(var(--primary))]")} />
+              </button>
+              <button
+                type="button"
+                onClick={toggleFavorite}
+                disabled={addFav.isPending || removeFav.isPending}
+                className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[hsl(var(--secondary))] cursor-pointer"
+                aria-label={isFav ? t.placeCard.favRemoved : t.placeCard.favAdded}
+                title={isFav ? t.placeCard.favRemoved : t.placeCard.favAdded}
+              >
+                <Heart
+                  className={cn(
+                    "h-3.5 w-3.5 transition-colors",
+                    isFav
+                      ? "fill-[hsl(var(--destructive))] stroke-[hsl(var(--destructive))]"
+                      : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--destructive))]"
+                  )}
+                />
+              </button>
+            </div>
           </div>
 
-          <div className="rounded-[1.1rem] border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-3 text-xs leading-relaxed text-muted-foreground">
-            <p className="line-clamp-2">{place.reason}</p>
-          </div>
+          {/* AI Reason */}
+          <p className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.55)] px-3 py-2 text-xs leading-relaxed text-[hsl(var(--muted-foreground))] line-clamp-2">
+            {place.reason}
+          </p>
 
-          <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+          {/* Metadata Row */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[hsl(var(--muted-foreground))]">
             {place.distance_m != null && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--secondary))] px-2.5 py-1 font-medium text-foreground">
+              <span className="inline-flex items-center gap-1 rounded-md bg-[hsl(var(--secondary))] px-2 py-0.5 font-medium text-[hsl(var(--foreground))]">
                 <Navigation className="h-3 w-3 text-[hsl(var(--primary))]" />
                 {formatDistance(place.distance_m)}
                 {place.walking_time && (
-                  <span className="text-muted-foreground">
-                    • {place.walking_time} {t.placeCard.walk}
+                  <span className="text-[hsl(var(--muted-foreground))]">
+                    · {place.walking_time} {t.placeCard.walk}
                   </span>
                 )}
                 {place.driving_time && (
-                  <span className="text-muted-foreground">
-                    • {place.driving_time} {t.placeCard.drive}
+                  <span className="text-[hsl(var(--muted-foreground))]">
+                    · {place.driving_time} {t.placeCard.drive}
                   </span>
                 )}
               </span>
             )}
             {place.address && (
               <span className="inline-flex max-w-[260px] items-center gap-1 truncate">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
                 {place.address}
               </span>
             )}
             {place.opening_hours && (
               <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                <Clock className="h-3.5 w-3.5" />
                 {place.opening_hours}
               </span>
             )}
             {place.phone && (
-              <a href={`tel:${place.phone}`} className="inline-flex items-center gap-1 transition-colors hover:text-[hsl(var(--primary))]">
+              <a
+                href={`tel:${place.phone}`}
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 transition-colors hover:text-[hsl(var(--primary))]"
+              >
                 <Phone className="h-3.5 w-3.5" />
                 {place.phone}
               </a>
             )}
           </div>
 
+          {/* Pros & Cons */}
           {(place.pros.length > 0 || place.cons.length > 0) && (
-            <div className="grid gap-2 border-t border-[hsl(var(--border))] pt-3 sm:grid-cols-2">
+            <div className="grid gap-1.5 border-t border-[hsl(var(--border))] pt-2.5 sm:grid-cols-2">
               {place.pros.slice(0, 2).map((pro, i) => (
-                <div key={i} className="flex items-start gap-1.5 text-xs text-foreground">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--primary))]" />
+                <div key={i} className="flex items-start gap-1.5 text-xs text-[hsl(var(--foreground))]">
+                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <span className="line-clamp-1">{pro}</span>
                 </div>
               ))}
               {place.cons.slice(0, 1).map((con, i) => (
-                <div key={i} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <div key={i} className="flex items-start gap-1.5 text-xs text-[hsl(var(--muted-foreground))]">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span className="line-clamp-1">{con}</span>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[hsl(var(--border))] pt-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {onToggleCompare && (
-                <button
-                  onClick={onToggleCompare}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
-                    isCompared
-                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                      : "border-[hsl(var(--border))] bg-[hsl(var(--secondary))] text-foreground hover:border-[hsl(var(--primary))]"
-                  )}
+          {/* Action Bar */}
+          <div
+            className="flex flex-wrap items-center gap-1.5 border-t border-[hsl(var(--border))] pt-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {hasMap && (
+              <>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="xs"
+                  onClick={() => handleOpenMap(true)}
                 >
-                  <Sparkles className="h-3 w-3" />
-                  {isCompared ? t.placeCard.selectedForCompare : t.placeCard.compare}
-                </button>
-              )}
-              {place.url && (
-                <a
-                  href={place.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-[hsl(var(--primary))]"
+                  <Navigation className="h-3 w-3" />
+                  <span>Маршрут</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={() => handleOpenMap(false)}
                 >
-                  <ExternalLink className="h-3 w-3 text-[hsl(var(--primary))]" />
-                  2GIS
-                </a>
-              )}
-              {hasMap && (
-                <>
-                  <button
-                    onClick={() => handleOpenMap(true)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--primary))] px-2.5 py-1 text-xs font-semibold text-[hsl(var(--primary-foreground))] transition-opacity hover:opacity-90"
-                  >
-                    <Navigation className="h-3 w-3" />
-                    Маршрут
-                  </button>
-                  <button
-                    onClick={() => handleOpenMap(false)}
-                    className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-[hsl(var(--muted))]"
-                  >
-                    <Map className="h-3 w-3 text-[hsl(var(--primary))]" />
-                    {t.placeCard.showOnMap}
-                  </button>
-                </>
-              )}
-            </div>
+                  <Map className="h-3 w-3 text-[hsl(var(--primary))]" />
+                  <span>{t.placeCard.showOnMap}</span>
+                </Button>
+              </>
+            )}
 
-            <div className="flex items-center gap-1.5">
-              <span className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                {confidencePct}% {t.placeCard.match}
-              </span>
-
-              <button
-                onClick={handleShare}
-                className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-[hsl(var(--muted))] hover:text-foreground"
-                aria-label={t.placeCard.share}
+            {onToggleCompare && (
+              <Button
+                type="button"
+                variant={isCompared ? "primary" : "outline"}
+                size="xs"
+                onClick={onToggleCompare}
               >
-                <Share2 className={cn("h-3.5 w-3.5", copied && "text-[hsl(var(--primary))]")} />
-              </button>
+                <Sparkles className="h-3 w-3" />
+                <span>{isCompared ? t.placeCard.selectedForCompare : t.placeCard.compare}</span>
+              </Button>
+            )}
 
-              <button
-                onClick={toggleFavorite}
-                disabled={addFav.isPending || removeFav.isPending}
-                className="rounded-full p-1.5 transition-colors hover:bg-[hsl(var(--muted))]"
-                aria-label={isFav ? t.placeCard.favRemoved : t.placeCard.favAdded}
+            {place.url && (
+              <a
+                href={place.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-2.5 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--secondary))]"
               >
-                <Heart
-                  className={cn(
-                    "h-3.5 w-3.5 transition-all",
-                    isFav ? "fill-destructive stroke-destructive" : "text-muted-foreground hover:text-destructive"
-                  )}
-                />
-              </button>
-            </div>
+                <ExternalLink className="h-3 w-3 text-[hsl(var(--primary))]" />
+                <span>2GIS</span>
+              </a>
+            )}
           </div>
         </div>
       </motion.article>

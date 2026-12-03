@@ -2,12 +2,11 @@
 
 import { useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { ChatMessage } from "@/types/api";
+import type { ChatMessage, PlaceRecommendation } from "@/types/api";
 import { MessageBubble } from "./MessageBubble";
 import { TypingIndicator } from "./TypingIndicator";
 import { SuggestedPrompts } from "./SuggestedPrompts";
 import { MapPin } from "lucide-react";
-
 import { useLanguage } from "@/context/LanguageContext";
 
 interface ChatWindowProps {
@@ -15,7 +14,9 @@ interface ChatWindowProps {
   isLoading: boolean;
   onPromptSelect: (prompt: string) => void;
   selectedCompareIds?: string[];
-  onToggleCompare?: (place: any) => void;
+  selectedPlaceId?: string | null;
+  onSelectPlace?: (placeId: string) => void;
+  onToggleCompare?: (place: PlaceRecommendation) => void;
 }
 
 export function ChatWindow({
@@ -23,6 +24,8 @@ export function ChatWindow({
   isLoading,
   onPromptSelect,
   selectedCompareIds,
+  selectedPlaceId,
+  onSelectPlace,
   onToggleCompare,
 }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -37,41 +40,43 @@ export function ChatWindow({
   return (
     <div className="flex-1 overflow-y-auto">
       {isEmpty && !isLoading ? (
-        <div className="flex h-full min-h-[460px] flex-col items-center justify-center px-4 py-8 text-center sm:px-6">
+        <div className="flex h-full min-h-[420px] flex-col items-center justify-center px-4 py-8 text-center sm:px-6">
           <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
+            initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.25 }}
-            className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--primary))] shadow-lg backdrop-blur-xl"
+            transition={{ duration: 0.2 }}
+            className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--primary))] shadow-2xs"
           >
-            <MapPin className="h-6 w-6 text-[hsl(var(--primary))]" />
+            <MapPin className="h-5 w-5" />
           </motion.div>
           <motion.h2
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
-            className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl mb-2.5"
+            transition={{ delay: 0.04 }}
+            className="mb-2 text-xl font-semibold tracking-tight text-[hsl(var(--foreground))] sm:text-2xl"
           >
             {t.chat.emptyTitle}
           </motion.h2>
           <motion.p
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mb-8 max-w-lg text-sm leading-relaxed text-muted-foreground"
+            transition={{ delay: 0.08 }}
+            className="mb-6 max-w-md text-xs leading-relaxed text-[hsl(var(--muted-foreground))] sm:text-sm"
           >
             {t.chat.emptySub}
           </motion.p>
           <SuggestedPrompts onSelect={onPromptSelect} />
         </div>
       ) : (
-        <div className="space-y-4 px-4 py-5 sm:px-6">
+        <div className="mx-auto max-w-3xl space-y-5 px-4 py-5 sm:px-6">
           <AnimatePresence initial={false}>
             {messages.map((msg) => (
               <MessageBubble
                 key={msg.id}
                 message={msg}
                 selectedCompareIds={selectedCompareIds}
+                selectedPlaceId={selectedPlaceId}
+                onSelectPlace={onSelectPlace}
                 onToggleCompare={onToggleCompare}
               />
             ))}

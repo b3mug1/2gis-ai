@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -15,28 +15,30 @@ export function OAuthCallbackPage() {
   const provider = (params?.provider as string) || "";
   const code = searchParams.get("code");
   const errorParam = searchParams.get("error");
+  const errorDescription = searchParams.get("error_description");
 
-  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
-  const [errorMessage, setErrorMessage] = useState<string>("");
+  const initialError = errorParam
+    ? errorDescription || "OAuth authorization was cancelled or failed."
+    : !code || !provider
+    ? "Invalid OAuth callback parameters."
+    : "";
+
+  const [status, setStatus] = useState<"loading" | "success" | "error">(
+    initialError ? "error" : "loading"
+  );
+  const [errorMessage, setErrorMessage] = useState<string>(initialError);
   const processedRef = useRef(false);
 
   useEffect(() => {
     if (processedRef.current) return;
     processedRef.current = true;
 
-    if (errorParam) {
-      setStatus("error");
-      setErrorMessage(searchParams.get("error_description") || "OAuth authorization was cancelled or failed.");
-      setTimeout(() => navigate("/login"), 3000);
-      return;
+    if (initialError) {
+      const timer = setTimeout(() => navigate("/login"), 3000);
+      return () => clearTimeout(timer);
     }
 
-    if (!code || !provider) {
-      setStatus("error");
-      setErrorMessage("Invalid OAuth callback parameters.");
-      setTimeout(() => navigate("/login"), 3000);
-      return;
-    }
+    if (!code || !provider) return;
 
     const redirectUri = `${window.location.origin}${window.location.pathname}`;
 
@@ -45,58 +47,59 @@ export function OAuthCallbackPage() {
         setStatus("success");
         setTimeout(() => navigate("/"), 1000);
       })
-      .catch((err: any) => {
+      .catch((err: unknown) => {
+        const e = err as { response?: { data?: { message?: string } }; message?: string };
         setStatus("error");
         setErrorMessage(
-          err?.response?.data?.message || err?.message || "Failed to authenticate with provider."
+          e?.response?.data?.message || e?.message || "Failed to authenticate with provider."
         );
         setTimeout(() => navigate("/login"), 3000);
       });
-  }, [code, provider, errorParam, oauthLogin, navigate, searchParams]);
+  }, [code, provider, initialError, oauthLogin, navigate]);
 
   const providerDisplayName = provider ? provider.charAt(0).toUpperCase() + provider.slice(1) : "";
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
+      initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3 }}
-      className="w-full max-w-md rounded-3xl border border-[hsl(var(--border))] bg-card p-8 text-center shadow-2xl relative z-10"
+      transition={{ duration: 0.2 }}
+      className="relative z-10 w-full max-w-[400px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-8 text-center shadow-sm"
     >
       {status === "loading" && (
-        <div className="flex flex-col items-center justify-center py-6 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] flex items-center justify-center">
-            <Loader2 className="w-7 h-7 text-foreground animate-spin" />
+        <div className="flex flex-col items-center justify-center py-4 space-y-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--secondary))]">
+            <Loader2 className="h-6 w-6 text-[hsl(var(--primary))] animate-spin" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">
+          <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
             {t.login?.authenticating || "Authenticating..."}
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-[hsl(var(--muted-foreground))]">
             Connecting with {providerDisplayName}...
           </p>
         </div>
       )}
 
       {status === "success" && (
-        <div className="flex flex-col items-center justify-center py-6 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-            <CheckCircle2 className="w-7 h-7 text-emerald-500" />
+        <div className="flex flex-col items-center justify-center py-4 space-y-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10">
+            <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">Authenticated!</h2>
-          <p className="text-sm text-muted-foreground">Redirecting to home page...</p>
+          <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">Authenticated</h2>
+          <p className="text-xs text-[hsl(var(--muted-foreground))]">Redirecting to home page...</p>
         </div>
       )}
 
       {status === "error" && (
-        <div className="flex flex-col items-center justify-center py-6 space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
-            <AlertCircle className="w-7 h-7 text-destructive" />
+        <div className="flex flex-col items-center justify-center py-4 space-y-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[hsl(var(--destructive)/0.25)] bg-[hsl(var(--destructive)/0.1)]">
+            <AlertCircle className="h-6 w-6 text-[hsl(var(--destructive))]" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">Authentication Failed</h2>
-          <p className="text-xs text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 max-w-xs">
+          <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">Authentication Failed</h2>
+          <p className="max-w-xs rounded-lg border border-[hsl(var(--destructive)/0.25)] bg-[hsl(var(--destructive)/0.08)] p-3 text-xs text-[hsl(var(--destructive))]">
             {errorMessage}
           </p>
-          <p className="text-xs text-muted-foreground pt-2">Redirecting to login page...</p>
+          <p className="pt-1 text-xs text-[hsl(var(--muted-foreground))]">Redirecting to login page...</p>
         </div>
       )}
     </motion.div>

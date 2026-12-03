@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { motion, AnimatePresence } from "framer-motion";
-import { Map, MessageSquare, RotateCcw, Sparkles, Trophy, X } from "lucide-react";
+import { Map as MapIcon, MessageSquare, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/context/LanguageContext";
 import { ChatWindow } from "@/components/chat/ChatWindow";
@@ -11,13 +11,16 @@ import { FilterPanel, SearchFilters } from "@/components/chat/FilterPanel";
 import { MapView } from "@/components/map/MapView";
 import { PlaceComparisonModal } from "@/components/compare/PlaceComparisonModal";
 import { searchService } from "@/services/searchService";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { ChatMessage, ComparePlacesResponse, PlaceRecommendation, SearchResponse } from "@/types/api";
 
 export function ChatPage() {
   const [searchParams] = useSearchParams();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [places, setPlaces] = useState<PlaceRecommendation[]>([]);
-  const [showMap, setShowMap] = useState(true);
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<"chat" | "map">("chat");
   const [showFilters, setShowFilters] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [filters, setFilters] = useState<SearchFilters>({
@@ -28,7 +31,6 @@ export function ChatPage() {
     max_travel_time_min: null,
   });
 
-  // Comparison State
   const [selectedComparePlaces, setSelectedComparePlaces] = useState<PlaceRecommendation[]>([]);
   const [comparisonModalOpen, setComparisonModalOpen] = useState(false);
   const [comparisonData, setComparisonData] = useState<ComparePlacesResponse | null>(null);
@@ -100,8 +102,11 @@ export function ChatPage() {
       setMessages((prev) => [...prev, userMsg, aiMsg]);
 
       try {
-        // Show progressive status messages while the regular search is running
-        const statusMessages = ["Анализируем запрос...", "Поиск в каталоге 2GIS...", "Генерируем рекомендации..."];
+        const statusMessages = [
+          "Анализируем запрос...",
+          "Поиск в каталоге 2GIS...",
+          "Генерируем рекомендации...",
+        ];
         let statusIdx = 0;
         const statusInterval = setInterval(() => {
           statusIdx = (statusIdx + 1) % statusMessages.length;
@@ -113,13 +118,16 @@ export function ChatPage() {
         let result: SearchResponse;
         const timeoutId = setTimeout(() => controller.abort(), 60000);
         try {
-          result = await searchService.search({
-            query: text,
-            coordinates: coords,
-            locale: language,
-            travel_mode: filters.travel_mode || undefined,
-            max_travel_time_min: filters.max_travel_time_min || undefined,
-          }, controller.signal);
+          result = await searchService.search(
+            {
+              query: text,
+              coordinates: coords,
+              locale: language,
+              travel_mode: filters.travel_mode || undefined,
+              max_travel_time_min: filters.max_travel_time_min || undefined,
+            },
+            controller.signal
+          );
         } finally {
           clearTimeout(timeoutId);
           clearInterval(statusInterval);
@@ -128,7 +136,9 @@ export function ChatPage() {
         let all = [result.recommendation, ...result.alternatives].filter(Boolean);
 
         if (filters.open_now) {
-          const openOnly = all.filter((p) => (p as unknown as { is_open_now?: boolean }).is_open_now !== false);
+          const openOnly = all.filter(
+            (p) => (p as unknown as { is_open_now?: boolean }).is_open_now !== false
+          );
           if (openOnly.length > 0) all = openOnly;
         }
         if (filters.min_rating > 0) {
@@ -142,11 +152,14 @@ export function ChatPage() {
 
         if (requestId !== searchRequestIdRef.current) return;
         setPlaces(all);
+        if (all.length > 0) {
+          setSelectedPlaceId(all[0].place_id);
+        }
 
         const summary =
           all.length > 0
             ? `${t.chat.foundPlaces} **${all.length}**\n\n` +
-              `**${t.chat.topPick}** ${all[0].name} - ${all[0].reason}`
+              `**${t.chat.topPick}** ${all[0].name} — ${all[0].reason}`
             : t.chat.errorMsg;
 
         setMessages((prev) =>
@@ -167,8 +180,8 @@ export function ChatPage() {
         );
       } catch (err: unknown) {
         if (requestId !== searchRequestIdRef.current) return;
-        let message =
-          (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+        let message = (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message;
 
         if (!message) {
           const errName = (err as { name?: string })?.name;
@@ -220,97 +233,131 @@ export function ChatPage() {
     searchControllerRef.current = null;
     setMessages([]);
     setPlaces([]);
+    setSelectedPlaceId(null);
     setSelectedComparePlaces([]);
   }
 
+  const hasActiveFilters =
+    filters.open_now ||
+    filters.min_rating > 0 ||
+    !!filters.travel_mode ||
+    !!filters.price_category ||
+    !!filters.max_travel_time_min;
+
   return (
-    <div className="premium-shell flex h-screen overflow-hidden bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
-      <div className="relative flex min-w-0 flex-1 flex-col border-r border-[hsl(var(--border))] bg-[hsl(var(--background))]">
-        <div
-          className="border-b border-[hsl(var(--border))] px-4 py-3.5 backdrop-blur-2xl sm:px-6"
-          style={{ backgroundColor: "hsl(var(--background) / 0.85)" }}
-        >
+    <div className="flex h-[calc(100dvh-4rem)] md:h-dvh overflow-hidden bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+      {/* Left Pane: Chat & Search Results */}
+      <div
+        className={cn(
+          "relative flex min-w-0 flex-1 flex-col xl:border-r xl:border-[hsl(var(--border))]",
+          mobileView === "map" ? "hidden xl:flex" : "flex"
+        )}
+      >
+        {/* Workspace Header */}
+        <header className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[hsl(var(--card))] border border-[hsl(var(--border))] text-[hsl(var(--primary))] shadow-sm">
-                  <MessageSquare className="h-3.5 w-3.5" />
-                </div>
-                <h1 className="text-sm font-bold tracking-tight text-foreground">{t.chat.title}</h1>
-                <span className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-2 py-0.5 text-[10px] font-semibold text-[hsl(var(--muted-foreground))]">
-                  Astana
-                </span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]">
+                <MessageSquare className="h-4 w-4" />
               </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Умный поиск заведений с анализом отзывов 2GIS
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="truncate text-sm font-semibold tracking-tight text-[hsl(var(--foreground))]">
+                    {t.chat.title}
+                  </h1>
+                  <Badge variant="default" className="hidden sm:inline-flex">
+                    Astana · 2GIS
+                  </Badge>
+                </div>
+                <p className="truncate text-[11px] text-[hsl(var(--muted-foreground))]">
+                  Умный поиск заведений с анализом отзывов 2GIS
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                variant={showFilters ? "primary" : "outline"}
+                size="xs"
                 onClick={() => setShowFilters((f) => !f)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
-                  showFilters
-                    ? "border-[hsl(var(--primary))] bg-[hsl(var(--card))] text-[hsl(var(--primary))]"
-                    : "border-[hsl(var(--border))] bg-[hsl(var(--card)/0.7)] text-muted-foreground hover:text-foreground"
-                )}
+                className="relative"
               >
-                <span>Фильтры</span>
-                {(filters.open_now || filters.min_rating > 0 || filters.travel_mode || filters.price_category) && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--primary))]" />
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Фильтры</span>
+                {hasActiveFilters && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
                 )}
-              </button>
+              </Button>
 
               {messages.length > 0 && (
-                <button
-                  onClick={clearChat}
-                  className="btn-minimal btn-minimal-secondary px-3 py-1.5 text-xs"
-                >
+                <Button type="button" variant="outline" size="xs" onClick={clearChat}>
                   <RotateCcw className="h-3 w-3" />
-                  <span>{t.chat.newChat}</span>
-                </button>
+                  <span className="hidden sm:inline">{t.chat.newChat}</span>
+                </Button>
               )}
 
-              <button
-                onClick={() => setShowMap((s) => !s)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all xl:hidden",
-                  showMap
-                    ? "border-[hsl(var(--primary))] bg-[hsl(var(--card))] text-[hsl(var(--primary))]"
-                    : "border-[hsl(var(--border))] bg-[hsl(var(--card)/0.7)] text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Map className="h-3.5 w-3.5" />
-                <span>{t.chat.map}</span>
-              </button>
+              {/* Mobile/Tablet View Switcher */}
+              <div className="inline-flex rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-0.5 xl:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileView("chat")}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                    mobileView === "chat"
+                      ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-2xs"
+                      : "text-[hsl(var(--muted-foreground))]"
+                  )}
+                >
+                  Список
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileView("map")}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                    mobileView === "map"
+                      ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-2xs"
+                      : "text-[hsl(var(--muted-foreground))]"
+                  )}
+                >
+                  <MapIcon className="h-3 w-3" />
+                  {t.chat.map}
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {/* Quick Filter Chips */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             <button
+              type="button"
               onClick={() => setFilters((f) => ({ ...f, open_now: !f.open_now }))}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-semibold transition-all",
+                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 filters.open_now
                   ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary))] text-muted-foreground hover:text-foreground"
+                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.6)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               )}
             >
               Открыто сейчас
             </button>
             <button
-              onClick={() => setFilters((f) => ({ ...f, min_rating: f.min_rating === 4.5 ? 0 : 4.5 }))}
+              type="button"
+              onClick={() =>
+                setFilters((f) => ({ ...f, min_rating: f.min_rating === 4.5 ? 0 : 4.5 }))
+              }
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-semibold transition-all",
+                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 filters.min_rating === 4.5
                   ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary))] text-muted-foreground hover:text-foreground"
+                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.6)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               )}
             >
               Рейтинг 4.5+
             </button>
             <button
+              type="button"
               onClick={() =>
                 setFilters((f) => ({
                   ...f,
@@ -318,15 +365,16 @@ export function ChatPage() {
                 }))
               }
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-semibold transition-all",
+                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 filters.travel_mode === "walking"
                   ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary))] text-muted-foreground hover:text-foreground"
+                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.6)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               )}
             >
               Пешком
             </button>
             <button
+              type="button"
               onClick={() =>
                 setFilters((f) => ({
                   ...f,
@@ -334,29 +382,32 @@ export function ChatPage() {
                 }))
               }
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-semibold transition-all",
+                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                 filters.travel_mode === "driving"
                   ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary))] text-muted-foreground hover:text-foreground"
+                  : "border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.6)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               )}
             >
               На авто
             </button>
           </div>
-        </div>
+        </header>
 
-        <div className="flex min-h-0 flex-1 flex-col relative">
+        <div className="relative flex min-h-0 flex-1 flex-col">
           <FilterPanel
             visible={showFilters}
             filters={filters}
             onChange={setFilters}
             onClose={() => setShowFilters(false)}
           />
+
           <ChatWindow
             messages={messages}
             isLoading={isSearching}
             onPromptSelect={(p) => handleSend(p)}
             selectedCompareIds={selectedComparePlaces.map((p) => p.place_id)}
+            selectedPlaceId={selectedPlaceId}
+            onSelectPlace={setSelectedPlaceId}
             onToggleCompare={handleToggleComparePlace}
           />
 
@@ -364,29 +415,33 @@ export function ChatPage() {
           <AnimatePresence>
             {selectedComparePlaces.length > 0 && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                className="absolute bottom-20 left-4 right-4 z-20 mx-auto flex max-w-xl items-center justify-between rounded-full border border-[hsl(var(--primary))] bg-[hsl(var(--card))] p-2 px-4 shadow-2xl backdrop-blur-xl"
+                exit={{ opacity: 0, y: 12 }}
+                className="absolute bottom-24 left-4 right-4 z-20 mx-auto flex max-w-lg items-center justify-between rounded-xl border border-[hsl(var(--primary))] bg-[hsl(var(--card))] px-3.5 py-2.5 shadow-lg"
               >
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[hsl(var(--primary))]" />
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-xs font-semibold text-[hsl(var(--foreground))]">
                     Выбрано {selectedComparePlaces.length} заведения
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="xs"
                     onClick={handleStartCompare}
                     disabled={selectedComparePlaces.length < 2}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--primary))] px-4 py-1.5 text-xs font-bold text-[hsl(var(--primary-foreground))] transition-transform hover:scale-105 disabled:opacity-50"
                   >
-                    <Trophy className="h-3.5 w-3.5" />
-                    Сравнить в ИИ
-                  </button>
+                    <Trophy className="h-3 w-3" />
+                    <span>Сравнить в ИИ</span>
+                  </Button>
                   <button
+                    type="button"
                     onClick={() => setSelectedComparePlaces([])}
-                    className="rounded-full border p-1 text-muted-foreground hover:text-foreground"
+                    aria-label="Сбросить выбор"
+                    className="flex h-7 w-7 items-center justify-center rounded-md border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -404,36 +459,51 @@ export function ChatPage() {
         </div>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className={cn("hidden xl:block w-[460px] shrink-0 p-3", showMap && "!block")}
+      {/* Right Pane: Interactive 2GIS Map */}
+      <div
+        className={cn(
+          "flex-col bg-[hsl(var(--background))] p-3 xl:flex xl:w-[440px] 2xl:w-[500px] xl:shrink-0",
+          mobileView === "map" ? "flex flex-1" : "hidden"
+        )}
       >
-        <div className="surface-panel flex h-full flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-4 py-3 bg-[hsl(var(--card)/0.6)]">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(var(--primary))] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(var(--primary))]"></span>
-              </span>
+        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-2xs">
+          <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-4 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
               <div>
-                <p className="text-xs font-bold text-foreground">Интерактивная карта</p>
-                <p className="text-[10px] text-muted-foreground">
-                  {places.length > 0 ? `Отображено ${places.length} заведений` : "Астана · 2GIS Live"}
+                <p className="text-xs font-semibold text-[hsl(var(--foreground))]">
+                  Интерактивная карта
+                </p>
+                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">
+                  {places.length > 0 ? `Показано мест: ${places.length}` : "Астана · 2GIS Live"}
                 </p>
               </div>
             </div>
-            <span className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-2.5 py-1 text-[10px] font-semibold text-[hsl(var(--muted-foreground))]">
-              2GIS Maps
-            </span>
+
+            <div className="flex items-center gap-2">
+              <Badge variant="outline">2GIS Maps</Badge>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setMobileView("chat")}
+                className="xl:hidden"
+              >
+                К списку
+              </Button>
+            </div>
           </div>
+
           <div className="min-h-0 flex-1 p-2">
-            <MapView places={places} />
+            <MapView
+              places={places}
+              selectedPlaceId={selectedPlaceId}
+              onSelectPlace={setSelectedPlaceId}
+            />
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Place Comparison Modal */}
       <PlaceComparisonModal
         isOpen={comparisonModalOpen}
         onClose={() => setComparisonModalOpen(false)}

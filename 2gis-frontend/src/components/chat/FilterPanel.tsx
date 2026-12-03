@@ -20,15 +20,8 @@ interface FilterPanelProps {
   onClose: () => void;
 }
 
-const PRICE_OPTIONS = [
-  { value: null, labelKey: "any" as const },
-  { value: "budget", labelKey: "budget" as const },
-  { value: "mid", labelKey: "mid" as const },
-  { value: "premium", labelKey: "premium" as const },
-];
-
 const TIME_PRESETS = [
-  { value: null, label: "Всё" },
+  { value: null, label: "Любое" },
   { value: 5, label: "5 мин" },
   { value: 10, label: "10 мин" },
   { value: 15, label: "15 мин" },
@@ -39,7 +32,13 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
   const { t } = useLanguage();
 
   function handleReset() {
-    onChange({ open_now: false, min_rating: 0, price_category: null, travel_mode: null, max_travel_time_min: null });
+    onChange({
+      open_now: false,
+      min_rating: 0,
+      price_category: null,
+      travel_mode: null,
+      max_travel_time_min: null,
+    });
   }
 
   const activeCount =
@@ -53,63 +52,78 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ opacity: 0, y: -6, height: 0 }}
-          animate={{ opacity: 1, y: 0, height: "auto" }}
-          exit={{ opacity: 0, y: -6, height: 0 }}
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.15, ease: "easeOut" }}
-          className="overflow-hidden"
+          className="overflow-hidden border-b border-[hsl(var(--border))] bg-[hsl(var(--card))]"
         >
-          <div className="mx-4 mb-3 rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.92)] p-4 shadow-[0_18px_50px_-36px_hsl(0_0%_0%/0.45)] backdrop-blur-xl sm:mx-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-foreground">
-                {t.filters.title}
+          <div className="px-4 py-3.5 sm:px-6 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--foreground))]">
+                  {t.filters.title}
+                </h3>
                 {activeCount > 0 && (
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[hsl(var(--primary))] text-[10px] font-bold text-[hsl(var(--primary-foreground))]">
+                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-[hsl(var(--primary))] px-1 text-[10px] font-semibold text-[hsl(var(--primary-foreground))]">
                     {activeCount}
                   </span>
                 )}
-              </h3>
+              </div>
               <div className="flex items-center gap-2">
                 {activeCount > 0 && (
                   <button
+                    type="button"
                     onClick={handleReset}
-                    className="text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="text-xs font-medium text-[hsl(var(--primary))] hover:underline cursor-pointer"
                   >
                     {t.filters.reset}
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="rounded-full border border-[hsl(var(--border))] p-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                  aria-label="Close filters"
+                  className="flex h-6 w-6 items-center justify-center rounded-md border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="flex items-center justify-between gap-3 rounded-[1.1rem] border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-3 py-3">
-                <span className="text-xs font-medium text-foreground">{t.filters.openNow}</span>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {/* Open now */}
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3 py-2.5">
+                <span className="text-xs font-medium text-[hsl(var(--foreground))]">
+                  {t.filters.openNow}
+                </span>
                 <button
+                  type="button"
+                  role="switch"
+                  aria-checked={filters.open_now}
                   onClick={() => onChange({ ...filters, open_now: !filters.open_now })}
                   className={cn(
-                    "relative h-5 w-10 shrink-0 rounded-full transition-colors",
-                    filters.open_now ? "bg-[hsl(var(--primary))]" : "bg-muted-foreground/30"
+                    "relative h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer",
+                    filters.open_now ? "bg-[hsl(var(--primary))]" : "bg-[hsl(var(--muted-foreground)/0.3)]"
                   )}
                 >
                   <span
                     className={cn(
-                      "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform",
-                      filters.open_now ? "translate-x-5" : "translate-x-0"
+                      "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform",
+                      filters.open_now ? "translate-x-4" : "translate-x-0"
                     )}
                   />
                 </button>
               </div>
 
-              <div className="rounded-[1.1rem] border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-3 py-3">
-                <p className="mb-2 text-xs font-medium text-foreground">{t.filters.travelMode}</p>
+              {/* Travel Mode */}
+              <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3 py-2.5">
+                <p className="mb-1.5 text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
+                  {t.filters.travelMode}
+                </p>
                 <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() =>
                       onChange({
                         ...filters,
@@ -117,15 +131,16 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
                       })
                     }
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                       filters.travel_mode === "walking"
-                        ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                        : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-muted-foreground hover:border-[hsl(var(--primary))]"
+                        ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
+                        : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     )}
                   >
                     {t.filters.walking}
                   </button>
                   <button
+                    type="button"
                     onClick={() =>
                       onChange({
                         ...filters,
@@ -133,10 +148,10 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
                       })
                     }
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                       filters.travel_mode === "driving"
-                        ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                        : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-muted-foreground hover:border-[hsl(var(--primary))]"
+                        ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
+                        : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     )}
                   >
                     {t.filters.driving}
@@ -144,18 +159,22 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
                 </div>
               </div>
 
-              <div className="rounded-[1.1rem] border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-3 py-3">
-                <p className="mb-2 text-xs font-medium text-foreground">{t.filters.maxTime}</p>
-                <div className="flex flex-wrap items-center gap-1.5">
+              {/* Max travel time */}
+              <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3 py-2.5">
+                <p className="mb-1.5 text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
+                  {t.filters.maxTime}
+                </p>
+                <div className="flex flex-wrap items-center gap-1">
                   {TIME_PRESETS.map((tItem) => (
                     <button
                       key={tItem.value ?? "any"}
+                      type="button"
                       onClick={() => onChange({ ...filters, max_travel_time_min: tItem.value })}
                       className={cn(
-                        "rounded-full border px-2 py-0.5 text-xs font-medium transition-colors",
+                        "rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
                         filters.max_travel_time_min === tItem.value
-                          ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                          : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-muted-foreground hover:border-[hsl(var(--primary))]"
+                          ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
+                          : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                       )}
                     >
                       {tItem.label}
@@ -164,22 +183,26 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
                 </div>
               </div>
 
-              <div className="rounded-[1.1rem] border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-3 py-3">
-                <p className="mb-2 text-xs font-medium text-foreground">{t.filters.minRating}</p>
-                <div className="flex flex-wrap items-center gap-1.5">
+              {/* Min rating */}
+              <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3 py-2.5">
+                <p className="mb-1.5 text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
+                  {t.filters.minRating}
+                </p>
+                <div className="flex flex-wrap items-center gap-1">
                   {[0, 3, 4, 5].map((rating) => (
                     <button
                       key={rating}
+                      type="button"
                       onClick={() => onChange({ ...filters, min_rating: rating })}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                        "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer",
                         filters.min_rating === rating
-                          ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                          : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-muted-foreground hover:border-[hsl(var(--primary))]"
+                          ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
+                          : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                       )}
                     >
                       {rating === 0 ? t.filters.any : `${rating}+`}
-                      {rating > 0 && <Star className="w-2.5 h-2.5 fill-current" />}
+                      {rating > 0 && <Star className="h-2.5 w-2.5 fill-current" />}
                     </button>
                   ))}
                 </div>
@@ -191,4 +214,3 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
     </AnimatePresence>
   );
 }
-

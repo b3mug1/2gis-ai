@@ -2,22 +2,30 @@
 
 import { motion } from "framer-motion";
 import { cn } from "@/utils/cn";
-import type { ChatMessage } from "@/types/api";
+import type { ChatMessage, PlaceRecommendation } from "@/types/api";
 import { UserMessage } from "./UserMessage";
 import { AIMessage } from "./AIMessage";
 
 interface MessageBubbleProps {
   message: ChatMessage;
   selectedCompareIds?: string[];
-  onToggleCompare?: (place: any) => void;
+  selectedPlaceId?: string | null;
+  onSelectPlace?: (placeId: string) => void;
+  onToggleCompare?: (place: PlaceRecommendation) => void;
 }
 
-export function MessageBubble({ message, selectedCompareIds, onToggleCompare }: MessageBubbleProps) {
+export function MessageBubble({
+  message,
+  selectedCompareIds,
+  selectedPlaceId,
+  onSelectPlace,
+  onToggleCompare,
+}: MessageBubbleProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.18 }}
       className={cn(
         "flex w-full",
         message.role === "user" ? "justify-end" : "justify-start"
@@ -29,6 +37,8 @@ export function MessageBubble({ message, selectedCompareIds, onToggleCompare }: 
         <AIMessage
           message={message}
           selectedCompareIds={selectedCompareIds}
+          selectedPlaceId={selectedPlaceId}
+          onSelectPlace={onSelectPlace}
           onToggleCompare={onToggleCompare}
         />
       )}

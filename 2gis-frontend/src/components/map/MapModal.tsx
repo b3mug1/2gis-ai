@@ -466,48 +466,54 @@ export function MapModal({
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
           onClick={onClose}
         >
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-md" />
+          <div className="absolute inset-0 bg-black/55 backdrop-blur-xs" />
 
           <motion.div
-            initial={{ scale: 0.95, opacity: 0, y: 12 }}
+            initial={{ scale: 0.97, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 12 }}
-            transition={{ type: "spring", stiffness: 300, damping: 28 }}
-            className="relative z-10 w-full max-w-2xl rounded-3xl overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-2xl flex flex-col max-h-[92vh]"
+            exit={{ scale: 0.97, opacity: 0, y: 10 }}
+            transition={{ duration: 0.18 }}
+            className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[hsl(var(--border))] bg-[hsl(var(--card))]">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-2xl bg-brand-500 flex items-center justify-center shrink-0 text-white shadow-md shadow-brand-500/20">
-                  <MapPin className="w-5 h-5" />
+            <div className="flex items-center justify-between gap-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-5 py-3.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">
+                  <MapPin className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-bold text-base text-foreground truncate leading-tight">{name}</p>
-                  {address && <p className="text-xs text-muted-foreground truncate">{address}</p>}
+                  <p className="truncate text-sm font-semibold text-[hsl(var(--foreground))] leading-tight">
+                    {name}
+                  </p>
+                  {address && (
+                    <p className="truncate text-xs text-[hsl(var(--muted-foreground))]">{address}</p>
+                  )}
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="bg-muted/80 p-1 rounded-2xl flex items-center gap-1 text-xs border border-[hsl(var(--border))]">
+              <div className="flex shrink-0 items-center gap-2">
+                <div className="flex items-center gap-0.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-0.5 text-xs">
                   <button
+                    type="button"
                     onClick={() => setActiveTab("location")}
-                    className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+                    className={`rounded-md px-3 py-1 font-medium transition-colors cursor-pointer ${
                       activeTab === "location"
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
+                        ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-2xs"
+                        : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     }`}
                   >
                     Место
                   </button>
                   <button
+                    type="button"
                     onClick={() => setActiveTab("route")}
-                    className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5 ${
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors cursor-pointer ${
                       activeTab === "route"
-                        ? "bg-brand-500 text-white shadow-sm shadow-brand-500/30"
-                        : "text-muted-foreground hover:text-foreground"
+                        ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-2xs"
+                        : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     }`}
                   >
-                    <Navigation className="w-3.5 h-3.5" />
+                    <Navigation className="h-3.5 w-3.5" />
                     Маршрут
                   </button>
                 </div>
@@ -516,87 +522,91 @@ export function MapModal({
                   onClick={onClose}
                   type="button"
                   aria-label="Закрыть карту"
-                  className="p-2 rounded-2xl bg-muted/60 hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] cursor-pointer"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
             {activeTab === "route" && (
-              <div className="bg-muted/60 px-5 py-3 border-b border-[hsl(var(--border))] flex items-center justify-between flex-wrap gap-2 text-xs">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-muted-foreground font-semibold mr-1">Способ:</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-5 py-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 font-medium text-[hsl(var(--muted-foreground))]">Способ:</span>
                   <button
+                    type="button"
                     onClick={() => setTransportMode("car")}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                       transportMode === "car"
-                        ? "bg-brand-500 text-white shadow-sm"
-                        : "bg-card text-muted-foreground border border-[hsl(var(--border))] hover:text-foreground"
+                        ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
+                        : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     }`}
                   >
-                    <Car className="w-3.5 h-3.5" />
+                    <Car className="h-3.5 w-3.5" />
                     На авто
                   </button>
                   <button
+                    type="button"
                     onClick={() => setTransportMode("bus")}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                       transportMode === "bus"
-                        ? "bg-terracotta-500 text-white shadow-sm"
-                        : "bg-card text-muted-foreground border border-[hsl(var(--border))] hover:text-foreground"
+                        ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
+                        : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     }`}
                   >
-                    <Bus className="w-3.5 h-3.5" />
+                    <Bus className="h-3.5 w-3.5" />
                     Автобус
                   </button>
                   <button
+                    type="button"
                     onClick={() => setTransportMode("pedestrian")}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition-all ${
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                       transportMode === "pedestrian"
-                        ? "bg-emerald-600 text-white shadow-sm"
-                        : "bg-card text-muted-foreground border border-[hsl(var(--border))] hover:text-foreground"
+                        ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
+                        : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     }`}
                   >
-                    <Footprints className="w-3.5 h-3.5" />
+                    <Footprints className="h-3.5 w-3.5" />
                     Пешком
                   </button>
                 </div>
 
                 <button
+                  type="button"
                   onClick={requestLocation}
                   disabled={locationLoading}
-                  className="inline-flex items-center gap-1.5 text-xs text-brand-600 dark:text-brand-400 font-semibold hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[hsl(var(--primary))] hover:underline cursor-pointer"
                 >
-                  <LocateFixed className="w-3.5 h-3.5" />
+                  <LocateFixed className="h-3.5 w-3.5" />
                   {locationLoading ? "Определение..." : "Геопозиция"}
                 </button>
               </div>
             )}
 
-            <div ref={mapRef} className="w-full h-64 sm:h-72 shrink-0 relative">
+            <div ref={mapRef} className="relative h-64 w-full shrink-0 sm:h-72">
               {routeLoading && activeTab === "route" && (
-                <div className="absolute inset-0 z-20 bg-background/60 backdrop-blur-sm flex items-center justify-center gap-2 text-xs font-bold text-foreground">
-                  <RefreshCw className="w-4 h-4 animate-spin text-brand-400" />
+                <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 bg-[hsl(var(--background)/0.7)] text-xs font-semibold text-[hsl(var(--foreground))] backdrop-blur-xs">
+                  <RefreshCw className="h-4 w-4 animate-spin text-[hsl(var(--primary))]" />
                   Построение дорожного маршрута OSRM...
                 </div>
               )}
             </div>
 
             {activeTab === "route" && transportMode === "bus" && (
-              <div className="border-t border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-5 py-3 text-xs text-muted-foreground">
+              <div className="border-t border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-5 py-3 text-xs text-[hsl(var(--muted-foreground))]">
                 Точный маршрут общественного транспорта доступен в навигаторе 2GIS. Локальная карта не показывает вымышленные номера автобусов или остановки.
               </div>
             )}
 
             {activeTab === "route" && transportMode !== "bus" && routeData && routeData.steps.length > 0 && (
-              <div className="bg-[hsl(var(--card))] border-t border-b border-[hsl(var(--border))] px-5 py-3 overflow-y-auto max-h-44 space-y-2">
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-extrabold text-foreground flex items-center gap-1.5">
-                    <Navigation className="w-4 h-4 text-brand-400" />
-                    Пошаговая навигация по улицам ({routeData.steps.length} шагов)
+              <div className="max-h-44 space-y-2 overflow-y-auto border-t border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-5 py-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 font-semibold text-[hsl(var(--foreground))]">
+                    <Navigation className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
+                    Пошаговая навигация ({routeData.steps.length})
                   </span>
-                  <span className="text-[11px] font-bold text-muted-foreground">
-                    Дорожная сеть OSRM
+                  <span className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
+                    OSRM
                   </span>
                 </div>
 
@@ -608,22 +618,22 @@ export function MapModal({
                     return (
                       <div
                         key={idx}
-                        className="flex items-center gap-3 p-2 rounded-xl bg-muted/30 border border-[hsl(var(--border)/0.5)]"
+                        className="flex items-center gap-2.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.45)] p-2"
                       >
-                        <div className="w-6 h-6 rounded-lg bg-brand-400/15 text-brand-400 flex items-center justify-center shrink-0">
+                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]">
                           {isRight ? (
-                            <CornerUpRight className="w-3.5 h-3.5" />
+                            <CornerUpRight className="h-3.5 w-3.5" />
                           ) : isLeft ? (
-                            <CornerUpLeft className="w-3.5 h-3.5" />
+                            <CornerUpLeft className="h-3.5 w-3.5" />
                           ) : (
-                            <MoveUp className="w-3.5 h-3.5" />
+                            <MoveUp className="h-3.5 w-3.5" />
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-foreground text-xs">{step.instruction}</p>
+                          <p className="text-xs font-medium text-[hsl(var(--foreground))]">{step.instruction}</p>
                         </div>
                         {step.distanceMeters > 0 && (
-                          <span className="text-[11px] font-mono font-bold text-muted-foreground shrink-0">
+                          <span className="shrink-0 font-mono text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
                             {step.distanceMeters >= 1000
                               ? `${(step.distanceMeters / 1000).toFixed(1)} км`
                               : `${step.distanceMeters} м`}
@@ -637,32 +647,35 @@ export function MapModal({
             )}
 
             {activeTab === "route" && transportMode === "bus" && busTransitDetails && (
-              <div className="bg-[hsl(var(--card))] border-t border-b border-[hsl(var(--border))] px-5 py-3 overflow-y-auto max-h-48 space-y-2.5">
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-bold text-foreground flex items-center gap-1.5">
-                    <Bus className="w-4 h-4 text-terracotta-500" />
-                    Маршрут общественного транспорта по дорожной сети
+              <div className="max-h-48 space-y-2 overflow-y-auto border-t border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-5 py-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 font-semibold text-[hsl(var(--foreground))]">
+                    <Bus className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
+                    Маршрут общественного транспорта
                   </span>
-                  <span className="text-[11px] font-semibold text-terracotta-600 dark:text-terracotta-400 bg-terracotta-500/15 px-2.5 py-0.5 rounded-full">
+                  <span className="rounded-md bg-[hsl(var(--secondary))] px-2 py-0.5 text-[11px] font-medium text-[hsl(var(--foreground))]">
                     1 пересадка
                   </span>
                 </div>
 
-                <div className="space-y-2 text-xs">
+                <div className="space-y-1.5 text-xs">
                   {busTransitDetails.steps.map((step, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 p-2 rounded-xl bg-muted/40 border border-[hsl(var(--border)/0.6)]">
-                      <div className="w-6 h-6 rounded-lg bg-brand-400/15 text-brand-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div
+                      key={idx}
+                      className="flex items-start gap-2.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.45)] p-2"
+                    >
+                      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]">
                         {step.type === "walk" ? (
-                          <Footprints className="w-3.5 h-3.5" />
+                          <Footprints className="h-3.5 w-3.5" />
                         ) : step.type === "bus" ? (
-                          <Bus className="w-3.5 h-3.5" />
+                          <Bus className="h-3.5 w-3.5" />
                         ) : (
-                          <RefreshCw className="w-3.5 h-3.5 text-terracotta-500" />
+                          <RefreshCw className="h-3.5 w-3.5" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold text-foreground text-xs leading-snug">{step.title}</p>
-                        <p className="text-[11px] text-muted-foreground truncate">{step.sub}</p>
+                        <p className="text-xs font-semibold leading-snug text-[hsl(var(--foreground))]">{step.title}</p>
+                        <p className="truncate text-[11px] text-[hsl(var(--muted-foreground))]">{step.sub}</p>
                       </div>
                     </div>
                   ))}
@@ -671,23 +684,23 @@ export function MapModal({
             )}
 
             {activeTab === "route" && (
-              <div className="p-4 bg-[hsl(var(--card))] border-t border-[hsl(var(--border))] flex items-center justify-between flex-wrap gap-3 mt-auto">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
                 <div>
                   {routeLoading ? (
-                    <span className="text-xs font-semibold text-muted-foreground animate-pulse">
+                    <span className="text-xs font-medium text-[hsl(var(--muted-foreground))] animate-pulse">
                       Построение оптимального маршрута...
                     </span>
                   ) : transportMode === "bus" ? (
-                    <span className="text-xs text-muted-foreground font-medium">
+                    <span className="text-xs text-[hsl(var(--muted-foreground))]">
                       Откройте маршрут в 2GIS для актуальных данных транспорта.
                     </span>
                   ) : routeData ? (
-                    <div className="flex items-center gap-3 text-xs">
-                      <span className="font-extrabold text-lg text-foreground">
+                    <div className="flex items-center gap-2.5 text-xs">
+                      <span className="text-base font-semibold tabular-nums text-[hsl(var(--foreground))]">
                         {routeData.distanceKm} км
                       </span>
-                      <span className="text-foreground font-semibold bg-muted/80 px-3 py-1.5 rounded-xl border border-[hsl(var(--border))] flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-brand-400" />
+                      <span className="inline-flex items-center gap-1.5 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-2.5 py-1 font-medium text-[hsl(var(--foreground))]">
+                        <Clock className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
                         ~{routeData.durationMinutes} мин{" "}
                         {transportMode === "pedestrian"
                           ? "пешком"
@@ -697,8 +710,8 @@ export function MapModal({
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xs text-muted-foreground font-medium">
-                      Определение путей...
+                    <span className="text-xs text-[hsl(var(--muted-foreground))]">
+                      Определение маршрута...
                     </span>
                   )}
                 </div>
@@ -708,10 +721,10 @@ export function MapModal({
                     href={twogisRouteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-xs font-bold text-white bg-gradient-to-r from-brand-500 to-brand-700 hover:from-brand-600 hover:to-brand-800 px-4 py-2.5 rounded-2xl shadow-md shadow-brand-500/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[hsl(var(--primary))] px-3.5 py-2 text-xs font-semibold text-[hsl(var(--primary-foreground))] shadow-2xs transition-colors hover:bg-[hsl(var(--primary)/0.92)]"
                   >
                     <span>Открыть в навигаторе 2GIS</span>
-                    <ExternalLink className="w-4 h-4" />
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>

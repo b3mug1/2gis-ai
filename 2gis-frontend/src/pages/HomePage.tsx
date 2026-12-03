@@ -3,21 +3,22 @@ import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  CheckCircle2,
   Clock,
   Compass,
   MapPin,
+  Navigation,
   Search,
   Sparkles,
   Star,
   UtensilsCrossed,
-  Wand2,
 } from "lucide-react";
 import { useHistory } from "@/hooks/useHistory";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { discoverService } from "@/services/discoverService";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { PlaceRecommendation } from "@/types/api";
 
 export function HomePage() {
@@ -34,12 +35,12 @@ export function HomePage() {
   const suggestController = useRef<AbortController | null>(null);
 
   const categories = [
-    { label: t.home.catLabels.restaurants, count: "240+", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80" },
-    { label: t.home.catLabels.cafes, count: "180+", image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=80" },
-    { label: t.home.catLabels.bars, count: "95+", image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80" },
-    { label: t.home.catLabels.fastfood, count: "150+", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=80" },
-    { label: t.home.catLabels.bakeries, count: "70+", image: "https://images.unsplash.com/photo-1559553156-2e97137af16f?auto=format&fit=crop&w=900&q=80" },
-    { label: t.home.catLabels.healthy, count: "45+", image: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80" },
+    { label: t.home.catLabels.restaurants, count: "240+", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80" },
+    { label: t.home.catLabels.cafes, count: "180+", image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=700&q=80" },
+    { label: t.home.catLabels.bars, count: "95+", image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=700&q=80" },
+    { label: t.home.catLabels.fastfood, count: "150+", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80" },
+    { label: t.home.catLabels.bakeries, count: "70+", image: "https://images.unsplash.com/photo-1559553156-2e97137af16f?auto=format&fit=crop&w=700&q=80" },
+    { label: t.home.catLabels.healthy, count: "45+", image: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=700&q=80" },
   ];
 
   useEffect(() => {
@@ -51,8 +52,6 @@ export function HomePage() {
     suggestController.current?.abort();
     suggestController.current = null;
     if (query.trim().length < 2) {
-      setSuggestions([]);
-      setShowSuggestions(false);
       return;
     }
 
@@ -85,7 +84,6 @@ export function HomePage() {
         setShowSuggestions(false);
       }
     }
-
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
@@ -98,256 +96,289 @@ export function HomePage() {
     navigate(`/chat?q=${encodeURIComponent(finalQuery)}`);
   }
 
-  const recentSearches = history?.slice(0, 4) ?? [];
+  const recentSearches = history?.slice(0, 5) ?? [];
   const featuredPlace = popularPlaces[0];
-  const featuredCategories = categories.slice(0, 4);
 
   return (
-    <div className="premium-shell min-h-screen text-[hsl(var(--foreground))]">
-      <header className="sticky top-0 z-30 border-b border-[hsl(var(--border))] backdrop-blur-2xl" style={{ backgroundColor: "hsl(var(--background) / 0.75)" }}>
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-sm">
-              <MapPin className="h-4 w-4" />
+    <div className="min-h-full bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.88)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] md:hidden">
+              <MapPin className="h-3.5 w-3.5" />
             </div>
-            <div className="hidden sm:block">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">{t.home.badge}</p>
-              <div className="mt-0.5 flex items-center gap-2">
-                <span className="text-sm font-semibold tracking-tight">City Guide</span>
-                <span className="text-sm font-semibold tracking-tight text-[hsl(var(--primary))]">AI</span>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold tracking-tight">City Guide AI</span>
+              <Badge variant="primary" className="hidden sm:inline-flex">
+                2GIS Live
+              </Badge>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <ThemeSwitcher />
             {user ? (
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => navigate("/profile")}
-                className="hidden items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.86)] px-3.5 py-2 text-xs font-semibold text-foreground transition-transform hover:-translate-y-0.5 sm:inline-flex"
+                className="hidden sm:inline-flex gap-2"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[hsl(var(--secondary))] text-[11px] font-bold">
+                <span className="flex h-5 w-5 items-center justify-center rounded bg-[hsl(var(--secondary))] text-[11px] font-semibold">
                   {user.full_name.charAt(0).toUpperCase()}
                 </span>
-                <span className="max-w-[120px] truncate">{user.full_name}</span>
-              </button>
+                <span className="max-w-[110px] truncate">{user.full_name}</span>
+              </Button>
             ) : (
-              <button
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
                 onClick={() => navigate("/chat")}
-                className="hidden btn-minimal btn-minimal-primary text-xs uppercase tracking-[0.16em] sm:inline-flex"
+                className="hidden sm:inline-flex"
               >
-                {t.home.navStart}
-              </button>
+                <span>{t.home.navStart}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
             )}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <section className="grid min-h-[calc(100vh-4rem)] grid-cols-1 items-center gap-10 py-10 lg:grid-cols-12 lg:py-16">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-12">
+        {/* Hero Search & Workspace Overview */}
+        <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="lg:col-span-7"
+            transition={{ duration: 0.25 }}
+            className="lg:col-span-7 space-y-6"
           >
-            <div className="space-y-6">
-              <span className="section-eyebrow">
-                <Sparkles className="h-3.5 w-3.5" />
+            <div className="space-y-3">
+              <Badge variant="primary" className="gap-1.5 px-2.5 py-1 text-xs">
+                <Sparkles className="h-3 w-3" />
                 {t.home.badge}
-              </span>
+              </Badge>
 
-              <div className="space-y-4">
-                <h1 className="hero-title max-w-3xl text-balance text-foreground">
-                  {t.home.heroTitle1}
-                  <span className="text-[hsl(var(--primary))]">{t.home.heroTitle2}</span>
-                  {t.home.heroTitle3}
-                </h1>
-                <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{t.home.heroSubtitle}</p>
-              </div>
+              <h1 className="text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+                {t.home.heroTitle1}
+                <span className="text-[hsl(var(--primary))]">{t.home.heroTitle2}</span>
+                {t.home.heroTitle3}
+              </h1>
 
-              <div className="relative max-w-2xl" ref={searchWrapRef}>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSearch();
+              <p className="max-w-xl text-sm leading-relaxed text-[hsl(var(--muted-foreground))] sm:text-base">
+                {t.home.heroSubtitle}
+              </p>
+            </div>
+
+            {/* Command Search Input */}
+            <div className="relative max-w-2xl" ref={searchWrapRef}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSearch();
+                }}
+                className="flex items-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-1.5 shadow-sm transition-shadow focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary)/0.15)]"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[hsl(var(--muted-foreground))]">
+                  <Search className="h-4 w-4" />
+                </div>
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    const nextValue = e.target.value;
+                    setQuery(nextValue);
+                    if (nextValue.trim().length < 2) {
+                      setSuggestions([]);
+                      setShowSuggestions(false);
+                    }
                   }}
-                  className="premium-input-shell flex items-center gap-3 p-2.5"
+                  onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                  placeholder={t.home.placeholder}
+                  className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[hsl(var(--foreground))] outline-none placeholder:text-[hsl(var(--muted-foreground)/0.75)]"
+                />
+                <Button type="submit" variant="primary" size="md" className="shrink-0">
+                  <span>{t.home.searchBtn}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </form>
+
+              <AnimatePresence>
+                {showSuggestions && suggestions.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.12 }}
+                    className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg"
+                  >
+                    <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3.5 py-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
+                        Подсказки
+                      </p>
+                    </div>
+                    <div className="divide-y divide-[hsl(var(--border))]">
+                      {suggestions.map((item, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            setQuery(item);
+                            handleSearch(item);
+                          }}
+                          className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--secondary))] cursor-pointer"
+                        >
+                          <Search className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--primary))]" />
+                          <span className="truncate">{item}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Quick Prompts */}
+            <div className="flex flex-wrap items-center gap-2">
+              {t.home.popularPrompts.slice(0, 3).map((promptText) => (
+                <button
+                  key={promptText}
+                  type="button"
+                  onClick={() => handleSearch(promptText)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-1.5 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:border-[hsl(var(--primary)/0.5)] hover:bg-[hsl(var(--secondary))] cursor-pointer"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[hsl(var(--secondary))] text-[hsl(var(--primary))]">
-                    <Search className="h-4 w-4" />
-                  </div>
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => {
-                      const nextValue = e.target.value;
-                      setQuery(nextValue);
-                      if (nextValue.trim().length < 2) {
-                        setSuggestions([]);
-                        setShowSuggestions(false);
-                      }
-                    }}
-                    onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                    placeholder={t.home.placeholder}
-                    className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 sm:text-base"
-                  />
-                  <button
-                    type="submit"
-                    className="btn-minimal btn-minimal-primary shrink-0 px-4 text-xs uppercase tracking-[0.16em]"
-                  >
-                    <span>{t.home.searchBtn}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </form>
+                  <Compass className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
+                  <span>{promptText}</span>
+                </button>
+              ))}
+            </div>
 
-                <AnimatePresence>
-                  {showSuggestions && suggestions.length > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18 }}
-                      className="absolute left-0 right-0 top-full z-50 mt-3 overflow-hidden rounded-[1.25rem] border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.96)] shadow-[0_24px_80px_-40px_hsl(0_0%_0%/0.55)] backdrop-blur-xl"
-                    >
-                      <div className="border-b border-[hsl(var(--border))] px-4 py-3">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                          {t.home.searchBtn}
-                        </p>
-                      </div>
-                      <div className="divide-y divide-[hsl(var(--border))]">
-                        {suggestions.map((item, i) => (
-                          <button
-                            key={i}
-                            onClick={() => {
-                              setQuery(item);
-                              handleSearch(item);
-                            }}
-                            className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-foreground transition-colors hover:bg-[hsl(var(--secondary)/0.7)]"
-                          >
-                            <Search className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--primary))]" />
-                            <span className="truncate">{item}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+            {/* Platform Capabilities Strip */}
+            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
+              <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3.5">
+                <p className="text-lg font-semibold tracking-tight text-[hsl(var(--primary))] tabular-nums">
+                  {t.home.stats1Val}
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-[hsl(var(--foreground))]">
+                  {t.home.stats1Label}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[hsl(var(--muted-foreground))]">
+                  {t.home.stats1Sub}
+                </p>
               </div>
-
-              <div className="flex flex-wrap gap-2">
-                {t.home.popularPrompts.slice(0, 3).map((promptText) => (
-                  <button
-                    key={promptText}
-                    onClick={() => handleSearch(promptText)}
-                    className="premium-chip transition-transform hover:-translate-y-0.5 hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]"
-                  >
-                    <Wand2 className="h-3.5 w-3.5" />
-                    {promptText}
-                  </button>
-                ))}
+              <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--foreground))]">
+                  <Navigation className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
+                  <span>{t.home.stats2Title}</span>
+                </div>
+                <p className="mt-1.5 text-xs font-medium text-[hsl(var(--foreground))]">
+                  {t.home.stats2Sub}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[hsl(var(--muted-foreground))]">
+                  {t.home.ribbonRoutes}
+                </p>
               </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="premium-card p-4">
-                  <div className="text-2xl font-bold tracking-tight text-[hsl(var(--primary))]">{t.home.stats1Val}</div>
-                  <p className="mt-1 text-sm font-semibold text-foreground">{t.home.stats1Label}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{t.home.stats1Sub}</p>
+              <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--foreground))]">
+                  <Sparkles className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
+                  <span>{t.home.ribbonAI}</span>
                 </div>
-                <div className="premium-card p-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    <Compass className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-                    {t.home.stats2Title}
-                  </div>
-                  <p className="mt-3 text-sm font-semibold text-foreground">{t.home.stats2Sub}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{t.home.ribbonRoutes}</p>
-                </div>
-                <div className="premium-card p-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-                    {t.home.ribbonReviews}
-                  </div>
-                  <p className="mt-3 text-sm font-semibold text-foreground">{t.home.ribbonAI}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{t.home.ribbon2GIS}</p>
-                </div>
+                <p className="mt-1.5 text-xs font-medium text-[hsl(var(--foreground))]">
+                  {t.home.ribbonReviews}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[hsl(var(--muted-foreground))]">
+                  {t.home.ribbon2GIS}
+                </p>
               </div>
             </div>
           </motion.div>
 
+          {/* Right Column: Featured Place / Live Preview Card */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, delay: 0.06 }}
             className="lg:col-span-5"
           >
-            <div className="surface-panel relative overflow-hidden">
-              <div className="subtle-grid absolute inset-0 opacity-35" />
-              <div className="relative p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="premium-chip premium-chip-active">
-                    <Sparkles className="h-3.5 w-3.5" />
+            <div className="overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm">
+              <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-semibold text-[hsl(var(--foreground))]">
                     {t.home.topPickTag}
                   </span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    {t.home.viewAll}
-                  </span>
                 </div>
+                <Link
+                  to="/chat"
+                  className="text-xs font-medium text-[hsl(var(--primary))] hover:underline"
+                >
+                  {t.home.viewAll}
+                </Link>
+              </div>
 
-                <div className="mt-4 overflow-hidden rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--secondary))]">
-                  <div className="relative h-[360px]">
-                    <img
-                      src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80"
-                      alt="Astana food and dining"
-                      className="h-full w-full object-cover grayscale-[10%] transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--background))] via-[hsl(var(--background)/0.18)] to-transparent" />
-                  </div>
-                </div>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="premium-card p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                      {t.home.stats1Label}
-                    </p>
-                    <div className="mt-2 text-2xl font-bold tracking-tight text-foreground">{t.home.stats1Val}</div>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.home.stats1Sub}</p>
-                  </div>
-                  <div className="premium-card p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                      {t.home.stats2Title}
-                    </p>
-                    <div className="mt-2 text-sm font-semibold text-foreground">{t.home.stats2Sub}</div>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.home.ribbonRoutes}</p>
+              <div className="p-4 space-y-4">
+                <div className="relative h-52 overflow-hidden rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))]">
+                  <img
+                    src={
+                      featuredPlace?.photos?.[0] ||
+                      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80"
+                    }
+                    alt={featuredPlace?.name || "Astana dining"}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                  <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-white/80">
+                        {featuredPlace?.categories[0] || "Астана · 2GIS"}
+                      </p>
+                      <h2 className="truncate text-base font-semibold">
+                        {featuredPlace?.name || t.home.aboutTitle}
+                      </h2>
+                    </div>
+                    {featuredPlace?.rating && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-2 py-1 text-xs font-semibold backdrop-blur-sm">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {featuredPlace.rating.toFixed(1)}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 {featuredPlace && (
-                  <div className="mt-4 premium-card p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                          {t.home.topPickTitle}
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3 py-2.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium text-[hsl(var(--foreground))]">
+                        {featuredPlace.address || t.home.topPickAll}
+                      </p>
+                      {featuredPlace.reason && (
+                        <p className="truncate text-[11px] text-[hsl(var(--muted-foreground))]">
+                          {featuredPlace.reason}
                         </p>
-                        <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">{featuredPlace.name}</h2>
-                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                          {featuredPlace.address || featuredPlace.categories[0] || t.home.topPickAll}
-                        </p>
-                      </div>
-                      <div className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-3 py-1 text-xs font-semibold text-foreground">
-                        {featuredPlace.rating ? featuredPlace.rating.toFixed(1) : "—"}
-                      </div>
+                      )}
                     </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      onClick={() => handleSearch(featuredPlace.name)}
+                    >
+                      Открыть
+                    </Button>
                   </div>
                 )}
 
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {featuredCategories.map((cat) => (
+                <div className="flex flex-wrap gap-1.5">
+                  {categories.slice(0, 4).map((cat) => (
                     <button
                       key={cat.label}
+                      type="button"
                       onClick={() => handleSearch(`${cat.label} Астана`)}
-                      className="premium-chip transition-transform hover:-translate-y-0.5 hover:border-[hsl(var(--primary))]"
+                      className="rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.6)] px-2.5 py-1 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:border-[hsl(var(--primary)/0.5)] hover:text-[hsl(var(--primary))] cursor-pointer"
                     >
-                      <span className="h-2 w-2 rounded-full bg-[hsl(var(--primary))]" />
                       {cat.label}
                     </button>
                   ))}
@@ -357,181 +388,18 @@ export function HomePage() {
           </motion.div>
         </section>
 
-        <section className="py-6 sm:py-8">
-          <div className="premium-card flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4 text-[hsl(var(--primary))]" />
-              <span>{t.home.ribbonAI}</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4 text-[hsl(var(--primary))]" />
-              <span>{t.home.ribbon2GIS}</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4 text-[hsl(var(--primary))]" />
-              <span>{t.home.ribbonRoutes}</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-              <CheckCircle2 className="h-4 w-4 text-[hsl(var(--primary))]" />
-              <span>{t.home.ribbonReviews}</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="py-10 sm:py-16">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-4 lg:col-span-5">
-              <span className="section-eyebrow">{t.home.aboutTag}</span>
-              <h2 className="section-title max-w-xl text-foreground">{t.home.aboutTitle}</h2>
-              <p className="max-w-xl text-base leading-7 text-muted-foreground">{t.home.aboutDesc}</p>
-              <div className="pt-2">
-                <button
-                  onClick={() => navigate("/chat")}
-                  className="btn-minimal btn-minimal-primary text-xs uppercase tracking-[0.16em]"
-                >
-                  {t.home.aboutBtn}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-4 lg:col-span-7 sm:grid-cols-2">
-              <div className="overflow-hidden rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-[0_18px_50px_-34px_hsl(0_0%_0%/0.45)]">
-                <img
-                  src="https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=900&q=80"
-                  alt="Dining experience"
-                  className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                />
-              </div>
-              <div className="overflow-hidden rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-[0_18px_50px_-34px_hsl(0_0%_0%/0.45)] sm:mt-10">
-                <img
-                  src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=900&q=80"
-                  alt="Coffee and work"
-                  className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="py-10 sm:py-16">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <span className="section-eyebrow">{t.home.catTag}</span>
-              <h2 className="section-title mt-4 text-foreground">{t.home.catTitle}</h2>
-            </div>
-            <button
-              onClick={() => navigate("/chat")}
-              className="hidden items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-[hsl(var(--primary))] hover:underline sm:inline-flex"
-            >
-              <span>{t.home.viewAll}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
-            {categories.map((cat, index) => (
-              <motion.button
-                key={cat.label}
-                whileHover={{ y: -4 }}
-                transition={{ duration: 0.2 }}
-                onClick={() => handleSearch(`${cat.label} Астана`)}
-                className="group overflow-hidden rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-left shadow-[0_18px_50px_-34px_hsl(0_0%_0%/0.45)]"
-              >
-                <div className="relative h-40 overflow-hidden">
-                  <img src={cat.image} alt={cat.label} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--background))] via-transparent to-transparent opacity-90" />
-                  <div className="absolute left-3 top-3 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.9)] px-2.5 py-1 text-[11px] font-semibold text-foreground backdrop-blur-md">
-                    {cat.count}
-                  </div>
-                </div>
-                <div className="space-y-1 p-4">
-                  <h3 className="text-sm font-semibold tracking-tight text-foreground transition-colors group-hover:text-[hsl(var(--primary))]">
-                    {cat.label}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">{index % 2 === 0 ? t.home.aboutDesc : t.home.heroSubtitle}</p>
-                </div>
-              </motion.button>
-            ))}
-          </div>
-        </section>
-
-        {popularPlaces.length > 0 && (
-          <section className="py-10 sm:py-16">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <div>
-                <span className="section-eyebrow">{t.home.topPickTag}</span>
-                <h2 className="section-title mt-4 text-foreground">{t.home.topPickTitle}</h2>
-              </div>
-              <Link
-                to="/chat?q=%D0%BF%D0%BE%D0%BF%D1%83%D0%BB%D1%8F%D1%80%D0%BD%D1%8B%D0%B5%20%D0%BC%D0%B5%D1%81%D1%82%D0%B0%20%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0"
-                className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-[hsl(var(--primary))] hover:underline"
-              >
-                <span>{t.home.topPickAll}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {popularPlaces.slice(0, 6).map((place) => (
-                <motion.button
-                  key={place.place_id}
-                  whileHover={{ y: -4 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={() => handleSearch(place.name)}
-                  className="group overflow-hidden rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-left shadow-[0_18px_50px_-34px_hsl(0_0%_0%/0.45)]"
-                >
-                  <div className="relative h-48 overflow-hidden">
-                    {place.photos && place.photos[0] ? (
-                      <img
-                        src={place.photos[0]}
-                        alt={place.name}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-[hsl(var(--secondary))]">
-                        <UtensilsCrossed className="h-7 w-7 text-[hsl(var(--primary))]" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--background))] via-transparent to-transparent opacity-90" />
-                    {place.rating && (
-                      <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.92)] px-2.5 py-1 text-[11px] font-semibold text-foreground backdrop-blur-md">
-                        <Star className="h-3 w-3 fill-[hsl(var(--primary))] text-[hsl(var(--primary))]" />
-                        {place.rating.toFixed(1)}
-                      </div>
-                    )}
-                    <div className="absolute left-3 bottom-3 max-w-[85%]">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                        {place.categories[0] || "Venue"}
-                      </p>
-                      <h3 className="mt-1 text-lg font-semibold tracking-tight text-foreground">{place.name}</h3>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4 p-4">
-                    <p className="line-clamp-2 text-sm text-muted-foreground">{place.reason || place.address || t.home.aboutDesc}</p>
-
-                    <div className="flex items-center justify-between border-t border-[hsl(var(--border))] pt-3 text-xs">
-                      <span className="font-medium text-[hsl(var(--primary))]">{place.categories[0] || "Venue"}</span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                        <span>{t.home.searchBtn}</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </span>
-                    </div>
-                  </div>
-                </motion.button>
-              ))}
-            </div>
-          </section>
-        )}
-
+        {/* Recent Searches */}
         {recentSearches.length > 0 && (
-          <section className="py-10 sm:py-16">
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
                 <Clock className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
                 {t.home.recentTitle}
               </h2>
-              <Link to="/history" className="text-xs font-semibold text-[hsl(var(--primary))] hover:underline">
+              <Link
+                to="/history"
+                className="text-xs font-medium text-[hsl(var(--primary))] hover:underline"
+              >
                 {t.home.recentHistory}
               </Link>
             </div>
@@ -539,11 +407,140 @@ export function HomePage() {
               {recentSearches.map((item) => (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => handleSearch(item.query)}
-                  className="premium-chip transition-transform hover:-translate-y-0.5 hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-1.5 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:border-[hsl(var(--primary)/0.5)] hover:bg-[hsl(var(--secondary))] cursor-pointer"
                 >
-                  <Search className="h-3.5 w-3.5" />
+                  <Search className="h-3 w-3 text-[hsl(var(--muted-foreground))]" />
                   <span className="max-w-[220px] truncate">{item.query}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Categories */}
+        <section className="space-y-4">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--primary))]">
+                {t.home.catTag}
+              </p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-[hsl(var(--foreground))] sm:text-2xl">
+                {t.home.catTitle}
+              </h2>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate("/chat")}
+              className="hidden sm:inline-flex"
+            >
+              <span>{t.home.viewAll}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {categories.map((cat) => (
+              <button
+                key={cat.label}
+                type="button"
+                onClick={() => handleSearch(`${cat.label} Астана`)}
+                className="group overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[hsl(var(--primary)/0.5)] hover:shadow-sm cursor-pointer"
+              >
+                <div className="relative h-28 overflow-hidden bg-[hsl(var(--secondary))]">
+                  <img
+                    src={cat.image}
+                    alt={cat.label}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <span className="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                    {cat.count}
+                  </span>
+                </div>
+                <div className="p-3">
+                  <h3 className="truncate text-sm font-semibold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
+                    {cat.label}
+                  </h3>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Popular Places */}
+        {popularPlaces.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--primary))]">
+                  {t.home.topPickTag}
+                </p>
+                <h2 className="mt-1 text-xl font-semibold tracking-tight text-[hsl(var(--foreground))] sm:text-2xl">
+                  {t.home.topPickTitle}
+                </h2>
+              </div>
+              <Link
+                to="/chat?q=%D0%BF%D0%BE%D0%BF%D1%83%D0%BB%D1%8F%D1%80%D0%BD%D1%8B%D0%B5%20%D0%BC%D0%B5%D1%81%D1%82%D0%B0%20%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[hsl(var(--primary))] hover:underline"
+              >
+                <span>{t.home.topPickAll}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {popularPlaces.slice(0, 6).map((place) => (
+                <button
+                  key={place.place_id}
+                  type="button"
+                  onClick={() => handleSearch(place.name)}
+                  className="group flex flex-col overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[hsl(var(--primary)/0.5)] hover:shadow-sm cursor-pointer"
+                >
+                  <div className="relative h-40 w-full overflow-hidden bg-[hsl(var(--secondary))]">
+                    {place.photos && place.photos[0] ? (
+                      <img
+                        src={place.photos[0]}
+                        alt={place.name}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <UtensilsCrossed className="h-6 w-6 text-[hsl(var(--muted-foreground))]" />
+                      </div>
+                    )}
+                    {place.rating && (
+                      <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-md bg-[hsl(var(--card)/0.92)] px-2 py-0.5 text-xs font-semibold text-[hsl(var(--foreground))] shadow-xs backdrop-blur-xs">
+                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        {place.rating.toFixed(1)}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
+                    <div>
+                      <p className="text-[11px] font-medium text-[hsl(var(--primary))]">
+                        {place.categories[0] || "Заведение"}
+                      </p>
+                      <h3 className="mt-0.5 line-clamp-1 text-base font-semibold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
+                        {place.name}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+                        {place.reason || place.address || t.home.aboutDesc}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-[hsl(var(--border))] pt-2.5 text-xs text-[hsl(var(--muted-foreground))]">
+                      <span className="truncate pr-2">{place.address || "Астана"}</span>
+                      <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[hsl(var(--primary))]">
+                        <span>{t.home.searchBtn}</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </div>
                 </button>
               ))}
             </div>

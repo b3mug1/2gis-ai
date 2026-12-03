@@ -21,20 +21,20 @@ export function EmptyState({ icon = "search", title, description, action, classN
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center py-20 px-6 text-center space-y-4",
+        "flex flex-col items-center justify-center rounded-xl border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--card)/0.5)] py-16 px-6 text-center",
         className
       )}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] text-foreground">
-        <Icon className="h-6 w-6 text-foreground" />
+      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] shadow-2xs">
+        <Icon className="h-5 w-5" />
       </div>
-      <div className="space-y-1.5">
-        <h3 className="text-base font-semibold">{title}</h3>
-        {description && (
-          <p className="text-sm text-muted-foreground max-w-xs mx-auto">{description}</p>
-        )}
-      </div>
-      {action}
+      <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">{title}</h3>
+      {description && (
+        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+          {description}
+        </p>
+      )}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

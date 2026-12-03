@@ -6,6 +6,10 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { CardSkeleton } from "@/components/shared/Skeleton";
 import { Rating } from "@/components/shared/Rating";
 import { PriceBadge } from "@/components/shared/PriceBadge";
+import { PageHeader } from "@/components/ui/page-header";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { timeAgo } from "@/utils/format";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/utils/cn";
@@ -49,40 +53,37 @@ export function FavoritesPage() {
   const activeSortLabel = t.favorites[SORT_OPTIONS.find((o) => o.key === sort)?.labelKey ?? "newest"];
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-10 relative">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-        <div className="flex items-center gap-3 mb-1.5">
-          <div className="w-8 h-8 rounded-md bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] text-destructive flex items-center justify-center">
-            <Heart className="w-4 h-4 fill-current" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{t.favorites.title}</h1>
-            <p className="text-muted-foreground text-xs">
-              {t.favorites.savedCount} {favorites?.length ?? 0}
-            </p>
-          </div>
-        </div>
-      </motion.div>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
+      <PageHeader
+        title={t.favorites.title}
+        subtitle={`${t.favorites.savedCount} ${favorites?.length ?? 0}`}
+        icon={<Heart className="h-5 w-5" />}
+        badge={<Badge variant="secondary">{favorites?.length ?? 0}</Badge>}
+      />
 
-      <div className="flex flex-col sm:flex-row gap-2.5 mb-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.favorites.searchPlaceholder}
-            className="w-full pl-9 pr-3 py-2 rounded-md border border-[hsl(var(--border))] bg-card text-xs sm:text-sm outline-none focus:border-[hsl(var(--primary))] transition-colors text-foreground placeholder:text-muted-foreground"
-          />
-        </div>
+      {/* Search & Sort Toolbar */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <Input
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={t.favorites.searchPlaceholder}
+          leftIcon={<Search className="h-4 w-4" />}
+          containerClassName="flex-1"
+        />
 
         <div className="relative shrink-0" ref={sortRef}>
           <button
             type="button"
             onClick={() => setSortOpen((s) => !s)}
-            className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[hsl(var(--border))] bg-card text-xs font-medium text-foreground hover:border-[hsl(var(--primary))] transition-colors min-w-[150px]"
+            className="flex h-9 w-full sm:w-44 items-center justify-between gap-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:border-[hsl(var(--primary)/0.5)] cursor-pointer"
           >
             <span>{activeSortLabel}</span>
-            <ChevronDown className={cn("w-3.5 h-3.5 text-muted-foreground transition-transform duration-150", sortOpen && "rotate-180")} />
+            <ChevronDown
+              className={cn(
+                "h-3.5 w-3.5 text-[hsl(var(--muted-foreground))] transition-transform duration-150",
+                sortOpen && "rotate-180"
+              )}
+            />
           </button>
 
           <AnimatePresence>
@@ -91,8 +92,8 @@ export function FavoritesPage() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.1 }}
-                className="absolute right-0 top-full mt-1.5 z-50 w-44 rounded-md border border-[hsl(var(--border))] bg-card shadow-md p-1 overflow-hidden"
+                transition={{ duration: 0.12 }}
+                className="absolute right-0 top-full z-40 mt-1.5 w-44 overflow-hidden rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-1 shadow-lg"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <button
@@ -103,14 +104,14 @@ export function FavoritesPage() {
                       setSortOpen(false);
                     }}
                     className={cn(
-                      "w-full flex items-center justify-between px-3 py-2 rounded-sm text-xs font-medium transition-colors text-left",
+                      "flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors cursor-pointer",
                       sort === opt.key
-                        ? "bg-[hsl(var(--secondary))] text-[hsl(var(--primary))]"
-                        : "text-foreground hover:bg-[hsl(var(--muted))]"
+                        ? "bg-[hsl(var(--primary)/0.08)] text-[hsl(var(--primary))]"
+                        : "text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary))]"
                     )}
                   >
                     <span>{t.favorites[opt.labelKey]}</span>
-                    {sort === opt.key && <Check className="w-3.5 h-3.5 text-[hsl(var(--primary))] shrink-0" />}
+                    {sort === opt.key && <Check className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--primary))]" />}
                   </button>
                 ))}
               </motion.div>
@@ -120,33 +121,29 @@ export function FavoritesPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid sm:grid-cols-2 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => <CardSkeleton key={i} />)}
+        <div className="grid gap-4 sm:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <CardSkeleton key={i} />
+          ))}
         </div>
       ) : isError ? (
-        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center">
-          <p className="text-sm font-semibold text-foreground">Не удалось загрузить избранное</p>
-          <button type="button" onClick={() => refetch()} className="mt-3 text-sm font-semibold text-[hsl(var(--primary))] hover:underline">
+        <div className="rounded-xl border border-[hsl(var(--destructive)/0.3)] bg-[hsl(var(--destructive)/0.06)] p-6 text-center">
+          <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
+            Не удалось загрузить избранное
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={() => refetch()} className="mt-3">
             Повторить
-          </button>
+          </Button>
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon="heart"
           title={searchQuery ? t.history.noMatchTitle : t.favorites.emptyTitle}
-          description={
-            searchQuery
-              ? t.history.noMatchSub
-              : t.favorites.emptySub
-          }
+          description={searchQuery ? t.history.noMatchSub : t.favorites.emptySub}
         />
       ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="grid sm:grid-cols-2 gap-4"
-        >
-          {filtered.map((fav, i) => {
+        <div className="grid gap-4 sm:grid-cols-2">
+          {filtered.map((fav) => {
             const payload = fav.payload as {
               rating?: number;
               price_category?: string;
@@ -155,20 +152,17 @@ export function FavoritesPage() {
               url_2gis?: string;
             };
             return (
-              <motion.div
+              <div
                 key={fav.id}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-                className="rounded-md border border-[hsl(var(--border))] bg-card p-4 hover:border-[hsl(var(--primary))] transition-all duration-150 group flex flex-col justify-between"
+                className="group flex flex-col justify-between rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 transition-colors hover:border-[hsl(var(--primary)/0.45)]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="mb-2 flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="font-bold text-sm sm:text-base truncate text-foreground group-hover:text-[hsl(var(--primary))] transition-colors">
+                      <h3 className="truncate text-sm font-semibold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
                         {fav.place_name}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
                         <Rating value={payload.rating} />
                         <PriceBadge level={payload.price_category} />
                       </div>
@@ -177,32 +171,36 @@ export function FavoritesPage() {
                       onClick={() => removeFav.mutate(fav.id)}
                       type="button"
                       aria-label={t.placeCard.favRemoved}
-                      className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-[hsl(var(--muted))] transition-colors sm:opacity-0 sm:group-hover:opacity-100"
                       title={t.placeCard.favRemoved}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))] cursor-pointer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
                   {payload.address && (
-                    <p className="text-xs text-muted-foreground mb-2 truncate">{payload.address}</p>
+                    <p className="mb-2 truncate text-xs text-[hsl(var(--muted-foreground))]">
+                      {payload.address}
+                    </p>
                   )}
                   {payload.reason && (
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-3 leading-relaxed bg-[hsl(var(--secondary))] p-2.5 rounded-md">
+                    <p className="mb-3 line-clamp-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] p-2.5 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
                       {payload.reason}
                     </p>
                   )}
                   {fav.note && (
-                    <div className="mb-3 text-xs bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] px-3 py-2 rounded-md italic text-foreground">
+                    <div className="mb-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.4)] px-3 py-2 text-xs italic text-[hsl(var(--foreground))]">
                       &ldquo;{fav.note}&rdquo;
                     </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[hsl(var(--border))] mt-auto">
-                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <Clock className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
-                    {t.favorites.savedAgo} {timeAgo(fav.created_at)}
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-[hsl(var(--border))] pt-3">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[hsl(var(--muted-foreground))]">
+                    <Clock className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
+                    <span>
+                      {t.favorites.savedAgo} {timeAgo(fav.created_at)}
+                    </span>
                   </div>
 
                   {payload.url_2gis && (
@@ -210,16 +208,17 @@ export function FavoritesPage() {
                       href={payload.url_2gis}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[hsl(var(--primary))] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[hsl(var(--primary))] hover:underline"
                     >
-                      2GIS <ExternalLink className="w-3 h-3" />
+                      <span>2GIS</span>
+                      <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>
-              </motion.div>
+              </div>
             );
           })}
-        </motion.div>
+        </div>
       )}
     </div>
   );

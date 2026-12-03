@@ -9,27 +9,29 @@ interface RatingProps {
 }
 
 export function Rating({ value, className, showValue = true, size = "sm" }: RatingProps) {
-  if (!value) return <span className="text-muted-foreground text-xs">No rating</span>;
-
-  const starCount = Math.min(5, Math.max(0, Math.round(value)));
+  if (!value) {
+    return (
+      <span className="text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
+        —
+      </span>
+    );
+  }
 
   return (
-    <div className={cn("flex items-center gap-1", className)}>
-      <div className="flex items-center gap-0.5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Star
-            key={i}
-            className={cn(
-              size === "sm" ? "w-3 h-3" : "w-4 h-4",
-              i < starCount
-                ? "fill-[hsl(var(--primary))] text-[hsl(var(--primary))]"
-                : "fill-none text-muted-foreground/30"
-            )}
-          />
-        ))}
-      </div>
+    <div className={cn("inline-flex items-center gap-1", className)}>
+      <Star
+        className={cn(
+          size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4",
+          "fill-amber-400 text-amber-400"
+        )}
+      />
       {showValue && (
-        <span className={cn("font-semibold text-foreground", size === "sm" ? "text-xs" : "text-sm")}>
+        <span
+          className={cn(
+            "font-semibold tabular-nums text-[hsl(var(--foreground))]",
+            size === "sm" ? "text-xs" : "text-sm"
+          )}
+        >
           {value.toFixed(1)}
         </span>
       )}

@@ -12,11 +12,13 @@ export function PriceBadge({ level, className }: PriceBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border bg-[hsl(var(--secondary))] border-[hsl(var(--border))] text-foreground",
+        "inline-flex items-center gap-1 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] px-1.5 py-0.5 text-[11px] font-medium text-[hsl(var(--foreground))]",
         className
       )}
     >
-      {getPriceLevelEmoji(level)}
+      <span className="font-mono text-[10px] text-[hsl(var(--muted-foreground))]">
+        {getPriceLevelEmoji(level)}
+      </span>
       <span className="capitalize">{level}</span>
     </span>
   );

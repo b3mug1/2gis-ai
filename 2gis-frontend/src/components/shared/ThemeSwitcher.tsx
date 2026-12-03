@@ -13,34 +13,36 @@ export function ThemeSwitcher({ className }: { className?: string }) {
     { id: "dark" as const, icon: Moon, label: t.theme.dark },
   ];
 
-  function toggleTheme(nextTheme: "light" | "dark") {
-    setTheme(nextTheme);
-  }
-
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-1 text-xs font-semibold shadow-sm",
+        "inline-flex items-center gap-0.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-0.5 text-xs font-medium",
         className
       )}
+      role="group"
+      aria-label="Theme switcher"
     >
-      {themes.map(({ id, icon: Icon, label }) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => toggleTheme(id)}
-          aria-label={`${label} theme`}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-            activeTheme === id
-              ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-              : "text-muted-foreground hover:text-foreground hover:bg-[hsl(var(--secondary))]"
-          )}
-        >
-          <Icon className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{label}</span>
-        </button>
-      ))}
+      {themes.map(({ id, icon: Icon, label }) => {
+        const isActive = activeTheme === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTheme(id)}
+            aria-label={`${label} theme`}
+            aria-pressed={isActive}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer",
+              isActive
+                ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-2xs"
+                : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

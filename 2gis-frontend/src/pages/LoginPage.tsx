@@ -5,9 +5,11 @@ import { authService } from "@/services/authService";
 import { MapPin, ArrowRight, Lock, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const GoogleIcon = () => (
-  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
     <path
       fill="#4285F4"
       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -28,7 +30,7 @@ const GoogleIcon = () => (
 );
 
 const GithubIcon = () => (
-  <svg className="w-5 h-5 shrink-0 fill-current text-foreground" viewBox="0 0 24 24">
+  <svg className="h-4 w-4 shrink-0 fill-current text-[hsl(var(--foreground))]" viewBox="0 0 24 24">
     <path
       fillRule="evenodd"
       clipRule="evenodd"
@@ -36,6 +38,11 @@ const GithubIcon = () => (
     />
   </svg>
 );
+
+function getErrorMessage(err: unknown, fallback: string): string {
+  const e = err as { response?: { data?: { message?: string } }; message?: string };
+  return e?.response?.data?.message || e?.message || fallback;
+}
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -55,8 +62,8 @@ export function LoginPage() {
     try {
       await login({ email, password });
       navigate("/");
-    } catch (error: any) {
-      setErrorMsg(error?.response?.data?.message || "Invalid credentials. Please try again.");
+    } catch (error: unknown) {
+      setErrorMsg(getErrorMessage(error, "Неверные учетные данные. Попробуйте снова."));
     } finally {
       setIsLoading(false);
     }
@@ -69,126 +76,121 @@ export function LoginPage() {
       const redirectUri = `${window.location.origin}/callback/${provider}`;
       const { url } = await authService.getOAuthUrl(provider, redirectUri);
       window.location.href = url;
-    } catch (err: any) {
-      setErrorMsg(
-        err?.response?.data?.message ||
-          err?.message ||
-          `OAuth configuration missing or service error for ${provider}.`
-      );
+    } catch (err: unknown) {
+      setErrorMsg(getErrorMessage(err, `Ошибка OAuth авторизации через ${provider}.`));
       setIsLoading(false);
     }
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="w-full max-w-md rounded-3xl border border-[hsl(var(--border))] bg-card/90 backdrop-blur-2xl p-8 sm:p-10 relative z-10 shadow-2xl"
+      transition={{ duration: 0.2 }}
+      className="relative z-10 w-full max-w-[400px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 sm:p-8 shadow-sm"
     >
-      <div className="mb-8 text-center">
-        <div className="mx-auto w-12 h-12 rounded-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] flex items-center justify-center mb-4 shadow-lg">
-          <MapPin className="w-6 h-6" />
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2 text-foreground">
+      <div className="mb-6 text-center">
+        <Link
+          to="/"
+          className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-2xs"
+        >
+          <MapPin className="h-5 w-5" />
+        </Link>
+        <h1 className="text-xl font-semibold tracking-tight text-[hsl(var(--foreground))]">
           {t.login.welcome}
         </h1>
-        <p className="text-muted-foreground text-xs sm:text-sm">{t.login.sub}</p>
+        <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">{t.login.sub}</p>
       </div>
 
       {errorMsg && (
-        <div className="mb-6 p-3.5 rounded-xl bg-destructive/10 text-destructive text-xs font-semibold border border-destructive/20 text-center">
+        <div className="mb-5 rounded-lg border border-[hsl(var(--destructive)/0.25)] bg-[hsl(var(--destructive)/0.08)] px-3.5 py-2.5 text-xs font-medium text-[hsl(var(--destructive))]">
           {errorMsg}
         </div>
       )}
 
-      {/* OAuth Buttons */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <button
+      <div className="grid grid-cols-2 gap-2.5 mb-5">
+        <Button
           type="button"
+          variant="outline"
+          size="md"
           disabled={isLoading}
           onClick={() => handleOAuthLogin("google")}
-          className="flex items-center justify-center gap-2.5 rounded-xl border border-[hsl(var(--border))] bg-muted/30 hover:bg-muted/70 active:scale-[0.98] py-3 px-4 text-xs font-semibold text-foreground transition-all duration-200 shadow-sm"
         >
           <GoogleIcon />
           <span>Google</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="md"
           disabled={isLoading}
           onClick={() => handleOAuthLogin("github")}
-          className="flex items-center justify-center gap-2.5 rounded-xl border border-[hsl(var(--border))] bg-muted/30 hover:bg-muted/70 active:scale-[0.98] py-3 px-4 text-xs font-semibold text-foreground transition-all duration-200 shadow-sm"
         >
           <GithubIcon />
           <span>GitHub</span>
-        </button>
+        </Button>
       </div>
 
-      {/* Divider */}
-      <div className="relative flex items-center justify-center my-6">
-        <div className="border-t border-[hsl(var(--border))] w-full" />
-        <span className="bg-card px-3 text-[10px] uppercase font-bold tracking-wider text-muted-foreground shrink-0 relative z-10">
-          {t.login.orEmail || "Or with email"}
+      <div className="relative my-5 flex items-center justify-center">
+        <div className="w-full border-t border-[hsl(var(--border))]" />
+        <span className="relative z-10 shrink-0 bg-[hsl(var(--card))] px-2.5 text-[11px] font-medium uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
+          {t.login.orEmail || "или по email"}
         </span>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="space-y-2">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-1.5">
           <label
-            className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
+            className="text-xs font-medium text-[hsl(var(--foreground))]"
             htmlFor="email"
           >
             {t.login.email}
           </label>
-          <div className="relative flex items-center">
-            <Mail className="absolute left-3.5 w-4 h-4 text-muted-foreground" />
-            <input
-              id="email"
-              type="email"
-              required
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-[hsl(var(--border))] bg-muted/40 pl-10 pr-4 py-3 text-sm outline-none focus:border-[hsl(var(--primary))] focus:bg-card focus:ring-4 focus:ring-[hsl(var(--primary)/0.1)] transition-all text-foreground"
-            />
-          </div>
+          <Input
+            id="email"
+            type="email"
+            required
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            leftIcon={<Mail className="h-4 w-4" />}
+          />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label
-            className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
+            className="text-xs font-medium text-[hsl(var(--foreground))]"
             htmlFor="password"
           >
             {t.login.password}
           </label>
-          <div className="relative flex items-center">
-            <Lock className="absolute left-3.5 w-4 h-4 text-muted-foreground" />
-            <input
-              id="password"
-              type="password"
-              required
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-[hsl(var(--border))] bg-muted/40 pl-10 pr-4 py-3 text-sm outline-none focus:border-[hsl(var(--primary))] focus:bg-card focus:ring-4 focus:ring-[hsl(var(--primary)/0.1)] transition-all text-foreground"
-            />
-          </div>
+          <Input
+            id="password"
+            type="password"
+            required
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            leftIcon={<Lock className="h-4 w-4" />}
+          />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={isLoading}
-          className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] py-3.5 px-6 text-sm font-semibold shadow-lg hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 transition-all duration-200"
+          variant="primary"
+          size="lg"
+          isLoading={isLoading}
+          className="w-full mt-2"
         >
-          {isLoading ? t.login.signingIn : t.login.signIn}
-          <ArrowRight className="w-4 h-4" />
-        </button>
+          <span>{isLoading ? t.login.signingIn : t.login.signIn}</span>
+          {!isLoading && <ArrowRight className="h-4 w-4" />}
+        </Button>
       </form>
 
-      <div className="mt-8 text-center text-xs text-muted-foreground">
+      <div className="mt-6 border-t border-[hsl(var(--border))] pt-5 text-center text-xs text-[hsl(var(--muted-foreground))]">
         {t.login.noAccount}{" "}
-        <Link to="/register" className="font-bold text-[hsl(var(--primary))] hover:underline">
+        <Link to="/register" className="font-semibold text-[hsl(var(--primary))] hover:underline">
           {t.login.createAccount}
         </Link>
       </div>

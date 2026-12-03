@@ -17,29 +17,36 @@ export function MobileNav() {
   ];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4 md:hidden">
-      <nav className="mx-auto max-w-md rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.95)] px-3 py-2 shadow-lg backdrop-blur-xl">
-        <div className="flex items-center justify-around gap-1">
-          {navItems.map(({ href, icon: Icon, label }) => {
-            const active = pathname === href || (href !== "/" && pathname.startsWith(href));
-            return (
-              <Link
-                key={href}
-                to={href}
+    <nav
+      aria-label="Mobile navigation"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[hsl(var(--border))] bg-[hsl(var(--card)/0.96)] backdrop-blur-md md:hidden"
+    >
+      <div className="mx-auto flex max-w-lg items-center justify-around px-1 py-1.5">
+        {navItems.map(({ href, icon: Icon, label }) => {
+          const active = pathname === href || (href !== "/" && pathname.startsWith(href));
+          return (
+            <Link
+              key={href}
+              to={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex flex-1 flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[10px] font-medium transition-colors min-w-0",
+                active
+                  ? "text-[hsl(var(--primary))] font-semibold"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+              )}
+            >
+              <Icon
                 className={cn(
-                  "flex flex-1 flex-col items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors",
-                  active
-                    ? "bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] font-bold"
-                    : "text-muted-foreground hover:text-foreground"
+                  "h-4 w-4 shrink-0",
+                  active ? "stroke-[2.2px] text-[hsl(var(--primary))]" : "stroke-[1.75px]"
                 )}
-              >
-                <Icon className={cn("h-4 w-4", active ? "stroke-[2.2px] text-[hsl(var(--primary))]" : "stroke-[1.8px]")} />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
-    </div>
+              />
+              <span className="truncate max-w-full">{label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }

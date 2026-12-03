@@ -59,7 +59,7 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
   }
 
   function handleSend() {
@@ -124,16 +124,13 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
   const canSend = value.trim().length > 0 && !isLoading && !disabled;
 
   return (
-    <div
-      className="border-t border-[hsl(var(--border))] px-4 py-3 backdrop-blur-2xl sm:px-6"
-      style={{ backgroundColor: "hsl(var(--background) / 0.85)" }}
-    >
+    <div className="border-t border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-3 sm:px-6">
       <div className="mx-auto max-w-3xl">
         <div
           className={cn(
-            "flex items-end gap-2 rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.9)] px-3.5 py-2.5 shadow-lg backdrop-blur-xl transition-all duration-200",
-            "focus-within:border-[hsl(var(--primary))] focus-within:shadow-xl",
-            isRecording && "border-destructive ring-1 ring-destructive"
+            "flex items-end gap-1.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-2.5 py-2 transition-all duration-150",
+            "focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary)/0.15)]",
+            isRecording && "border-[hsl(var(--destructive))] ring-2 ring-[hsl(var(--destructive)/0.2)]"
           )}
         >
           <button
@@ -142,13 +139,17 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
             aria-label={coords ? "Location attached" : "Attach your location"}
             title={coords ? "Location attached" : "Attach your location"}
             className={cn(
-              "mb-0.5 shrink-0 rounded-full p-2 transition-colors",
+              "mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer",
               coords
-                ? "bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))]"
-                : "text-muted-foreground hover:bg-[hsl(var(--secondary))] hover:text-foreground"
+                ? "bg-[hsl(var(--primary)/0.12)] text-[hsl(var(--primary))]"
+                : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
             )}
           >
-            {locating ? <Loader2 className="h-4 w-4 animate-spin text-[hsl(var(--primary))]" /> : <MapPin className="h-4 w-4" />}
+            {locating ? (
+              <Loader2 className="h-4 w-4 animate-spin text-[hsl(var(--primary))]" />
+            ) : (
+              <MapPin className="h-4 w-4" />
+            )}
           </button>
 
           {voiceSupported && (
@@ -158,10 +159,10 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
               aria-label={isRecording ? t.chat.voiceStop : t.chat.voiceStart}
               title={isRecording ? t.chat.voiceStop : t.chat.voiceStart}
               className={cn(
-                "mb-0.5 shrink-0 rounded-full p-2 transition-all",
+                "mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer",
                 isRecording
-                  ? "bg-destructive/10 text-destructive animate-pulse"
-                  : "text-muted-foreground hover:bg-[hsl(var(--secondary))] hover:text-foreground"
+                  ? "bg-[hsl(var(--destructive)/0.12)] text-[hsl(var(--destructive))] animate-pulse"
+                  : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
               )}
             >
               {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -178,7 +179,7 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
             onKeyDown={handleKey}
             placeholder={isRecording ? "Слушаю..." : t.chat.placeholder}
             rows={1}
-            className="max-h-[140px] flex-1 resize-none bg-transparent py-1.5 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
+            className="max-h-[132px] flex-1 resize-none bg-transparent px-1.5 py-1.5 text-sm leading-relaxed text-[hsl(var(--foreground))] outline-none placeholder:text-[hsl(var(--muted-foreground)/0.75)]"
             disabled={isLoading || disabled}
           />
 
@@ -189,10 +190,10 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
               aria-label={t.filters.title}
               title={t.filters.title}
               className={cn(
-                "mb-0.5 shrink-0 rounded-full p-2 transition-colors",
+                "mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer",
                 showFilters
-                  ? "bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))]"
-                  : "text-muted-foreground hover:bg-[hsl(var(--secondary))] hover:text-foreground"
+                  ? "bg-[hsl(var(--primary)/0.12)] text-[hsl(var(--primary))]"
+                  : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
               )}
             >
               <SlidersHorizontal className="h-4 w-4" />
@@ -203,22 +204,26 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
             onClick={handleSend}
             disabled={!canSend}
             className={cn(
-              "mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-150",
+              "mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-150",
               canSend
-                ? "cursor-pointer bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-md hover:scale-105 active:scale-95"
-                : "cursor-not-allowed bg-[hsl(var(--secondary))] text-muted-foreground opacity-50"
+                ? "cursor-pointer bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-2xs hover:bg-[hsl(var(--primary)/0.92)] active:scale-95"
+                : "cursor-not-allowed bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))] opacity-50"
             )}
             aria-label="Send"
           >
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-[hsl(var(--primary-foreground))]" /> : <Send className="h-4 w-4" />}
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
           </button>
         </div>
 
-        <div className="mt-1.5 flex items-center justify-between gap-3 px-2">
+        <div className="mt-1.5 flex items-center justify-between gap-3 px-1">
           <div className="flex items-center gap-2">
             {coords && (
-              <p className="flex items-center gap-1 text-[10px] font-medium text-[hsl(var(--primary))]">
-                <MapPin className="h-2.5 w-2.5" />
+              <p className="flex items-center gap-1 text-[11px] font-medium text-[hsl(var(--primary))]">
+                <MapPin className="h-3 w-3" />
                 {t.chat.locationAttached}
               </p>
             )}
@@ -228,15 +233,15 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="flex items-center gap-1 text-[10px] font-medium text-destructive"
+                  className="flex items-center gap-1.5 text-[11px] font-medium text-[hsl(var(--destructive))]"
                 >
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive animate-pulse" />
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[hsl(var(--destructive))] animate-pulse" />
                   {t.chat.voiceStop}
                 </motion.p>
               )}
             </AnimatePresence>
           </div>
-          <p className="text-[10px] text-muted-foreground">{t.chat.enterHelp}</p>
+          <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{t.chat.enterHelp}</p>
         </div>
       </div>
     </div>

@@ -21,8 +21,8 @@ export function MainLayout() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[hsl(var(--background))]">
-        <div className="w-10 h-10 rounded-full border-2 border-[hsl(var(--primary)/0.3)] border-t-[hsl(var(--primary))] animate-spin" />
+      <div className="flex min-h-dvh items-center justify-center bg-[hsl(var(--background))]">
+        <div className="h-8 w-8 rounded-full border-2 border-[hsl(var(--primary)/0.25)] border-t-[hsl(var(--primary))] animate-spin" />
       </div>
     );
   }
@@ -30,14 +30,15 @@ export function MainLayout() {
   if (!isAuthenticated && !isPublic) return null;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[hsl(var(--background))]">
+    <div className="flex h-dvh overflow-hidden bg-[hsl(var(--background))]">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto overflow-x-hidden">
         <motion.div
+          key={location.pathname}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.2 }}
-          className="h-full pb-20 md:pb-0"
+          transition={{ duration: 0.15 }}
+          className="min-h-full pb-16 md:pb-0"
         >
           <Outlet />
         </motion.div>

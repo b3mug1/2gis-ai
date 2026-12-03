@@ -1,6 +1,5 @@
 import { useEffect, useState, type ElementType, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   Bell,
   Bug,
@@ -10,8 +9,8 @@ import {
   Moon,
   PencilLine,
   Settings,
-  Sparkles,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Wand2,
 } from "lucide-react";
@@ -21,6 +20,9 @@ import { useTheme } from "@/context/ThemeContext";
 import { queryClient } from "@/lib/queryClient";
 import { toast } from "@/components/ui/toaster";
 import { useLanguage } from "@/context/LanguageContext";
+import { PageHeader } from "@/components/ui/page-header";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/utils/cn";
 
 const APP_VERSION = "0.1.0";
@@ -28,9 +30,11 @@ const NOTIFICATIONS_KEY = "settings_notifications_nearby";
 
 function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-[1.75rem] border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.9)] shadow-[0_18px_50px_-38px_hsl(0_0%_0%/0.45)] backdrop-blur-xl">
-      <div className="border-b border-[hsl(var(--border))] px-5 py-4 sm:px-6">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">{title}</h2>
+    <section className="overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]">
+      <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.4)] px-5 py-3">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
+          {title}
+        </h2>
       </div>
       <div className="divide-y divide-[hsl(var(--border))]">{children}</div>
     </section>
@@ -49,15 +53,21 @@ function SettingsRow({
   action: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[hsl(var(--secondary)/0.45)] sm:px-6">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]">
-        <Icon className="h-5 w-5" />
+    <div className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-[hsl(var(--secondary)/0.3)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-3.5 min-w-0">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--secondary))] text-[hsl(var(--primary))]">
+          <Icon className="h-4 w-4" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-[hsl(var(--foreground))]">{label}</p>
+          {description && (
+            <p className="mt-0.5 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+              {description}
+            </p>
+          )}
+        </div>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold tracking-tight text-foreground">{label}</p>
-        {description && <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{description}</p>}
-      </div>
-      <div className="shrink-0">{action}</div>
+      <div className="shrink-0 self-end sm:self-center">{action}</div>
     </div>
   );
 }
@@ -74,9 +84,11 @@ function Toggle({
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={enabled}
       onClick={() => onChange(!enabled)}
       className={cn(
-        "relative inline-flex h-8 w-14 items-center rounded-full border p-0.5 transition-all duration-200 cursor-pointer shadow-inner",
+        "relative inline-flex h-6 w-11 items-center rounded-full border p-0.5 transition-colors duration-150 cursor-pointer",
         enabled
           ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]"
           : "border-[hsl(var(--border))] bg-[hsl(var(--secondary))]"
@@ -85,12 +97,10 @@ function Toggle({
     >
       <span
         className={cn(
-          "inline-flex h-6 w-6 items-center justify-center rounded-full bg-[hsl(var(--card))] shadow-sm transition-transform duration-200",
-          enabled ? "translate-x-6 text-[hsl(var(--primary))]" : "translate-x-0 text-muted-foreground"
+          "inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-150",
+          enabled ? "translate-x-5" : "translate-x-0"
         )}
-      >
-        {enabled ? <Sparkles className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
-      </span>
+      />
     </button>
   );
 }
@@ -129,240 +139,191 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[hsl(var(--primary)/0.12)] text-[hsl(var(--primary))] shadow-[0_16px_35px_-24px_hsl(0_0%_0%/0.45)]">
-            <Settings className="h-6 w-6" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{t.settings.title}</h1>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">{t.settings.subtitle}</p>
-          </div>
-        </div>
-      </motion.div>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
+      <PageHeader
+        title={t.settings.title}
+        subtitle={t.settings.subtitle}
+        icon={<Settings className="h-5 w-5" />}
+      />
 
-      <div className="space-y-6">
-        {/* Appearance Section */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <SettingsSection title={t.settings.appearance}>
-            <SettingsRow
-              icon={Moon}
-              label={t.settings.visualTheme}
-              description={t.settings.visualThemeSub}
-              action={<ThemeSwitcher />}
-            />
-            <SettingsRow
-              icon={Wand2}
-              label={t.settings.lowLight}
-              description={t.settings.lowLightSub}
-              action={<Toggle enabled={lowLight} onChange={setLowLight} label={t.settings.lowLight} />}
-            />
-          </SettingsSection>
-        </motion.div>
+      <div className="space-y-5">
+        <SettingsSection title={t.settings.appearance}>
+          <SettingsRow
+            icon={Moon}
+            label={t.settings.visualTheme}
+            description={t.settings.visualThemeSub}
+            action={<ThemeSwitcher />}
+          />
+          <SettingsRow
+            icon={Wand2}
+            label={t.settings.lowLight}
+            description={t.settings.lowLightSub}
+            action={<Toggle enabled={lowLight} onChange={setLowLight} label={t.settings.lowLight} />}
+          />
+        </SettingsSection>
 
-        {/* Localization Section with ru, en, kz */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <SettingsSection title={t.settings.localization}>
-            <SettingsRow
-              icon={Globe}
-              label={t.settings.language}
-              description={t.settings.languageSub}
-              action={
-                <div className="inline-flex items-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.35)] p-1 shadow-inner">
+        <SettingsSection title={t.settings.localization}>
+          <SettingsRow
+            icon={Globe}
+            label={t.settings.language}
+            description={t.settings.languageSub}
+            action={
+              <div className="inline-flex items-center rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-0.5">
+                {(
+                  [
+                    { code: "ru", label: "Русский" },
+                    { code: "en", label: "English" },
+                    { code: "kz", label: "Қазақша" },
+                  ] as const
+                ).map((item) => (
                   <button
+                    key={item.code}
                     type="button"
-                    onClick={() => setLanguage("ru")}
+                    onClick={() => setLanguage(item.code)}
                     className={cn(
-                      "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                      language === "ru"
-                        ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                        : "text-muted-foreground hover:text-foreground"
+                      "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
+                      language === item.code
+                        ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-2xs"
+                        : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                     )}
                   >
-                    Русский
+                    {item.label}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setLanguage("en")}
-                    className={cn(
-                      "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                      language === "en"
-                        ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    English
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLanguage("kz")}
-                    className={cn(
-                      "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
-                      language === "kz"
-                        ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    Қазақша
-                  </button>
-                </div>
-              }
-            />
-          </SettingsSection>
-        </motion.div>
-
-        {/* Notifications Section */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <SettingsSection title={t.settings.notifications}>
-            <SettingsRow
-              icon={Bell}
-              label={t.settings.notificationsNearby}
-              description={t.settings.notificationsNearbySub}
-              action={<Toggle enabled={notificationsEnabled} onChange={setNotificationsEnabled} label={t.settings.notificationsNearby} />}
-            />
-          </SettingsSection>
-        </motion.div>
-
-        {/* Data & Storage Section */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <SettingsSection title={t.settings.dataStorage}>
-            <SettingsRow
-              icon={Trash2}
-              label={t.settings.clearCache}
-              description={t.settings.clearCacheSub}
-              action={
-                clearConfirm ? (
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setClearConfirm(false)}
-                      className="rounded-full border border-[hsl(var(--border))] px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {t.settings.cancel}
-                    </button>
-                    <button
-                      onClick={clearCache}
-                      className="rounded-full border border-destructive/20 bg-destructive/10 px-3 py-1.5 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/15"
-                    >
-                      {t.settings.confirm}
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => setClearConfirm(true)}
-                    className="rounded-full border border-[hsl(var(--border))] px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-[hsl(var(--primary))] hover:text-foreground"
-                  >
-                    {t.settings.clearCache}
-                  </button>
-                )
-              }
-            />
-          </SettingsSection>
-        </motion.div>
-
-        {/* Account & Security Section */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-          <SettingsSection title={t.settings.account}>
-            <SettingsRow
-              icon={ShieldCheck}
-              label={t.settings.changePassword}
-              description={t.settings.changePasswordSub}
-              action={
-                <button
-                  onClick={() => navigate("/profile")}
-                  className="rounded-full border border-[hsl(var(--border))] px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]"
-                >
-                  {t.settings.changePassword}
-                </button>
-              }
-            />
-            <SettingsRow
-              icon={LogOut}
-              label={t.settings.signOut}
-              description={t.settings.signOutSub}
-              action={
-                <button
-                  onClick={handleLogout}
-                  className="rounded-full border border-destructive/20 bg-destructive/10 px-4 py-2 text-xs font-semibold text-destructive transition-colors hover:bg-destructive/15"
-                >
-                  {t.settings.signOut}
-                </button>
-              }
-            />
-          </SettingsSection>
-        </motion.div>
-
-        {/* Support Section */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <SettingsSection title={t.settings.support}>
-            <SettingsRow
-              icon={PencilLine}
-              label={t.settings.sendFeedback}
-              description={t.settings.sendFeedbackSub}
-              action={
-                <button
-                  onClick={() => openMail("Feedback - City Guide AI")}
-                  className="rounded-full border border-[hsl(var(--border))] px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]"
-                >
-                  {t.settings.openEmail}
-                </button>
-              }
-            />
-            <SettingsRow
-              icon={Bug}
-              label={t.settings.reportBug}
-              description={t.settings.reportBugSub}
-              action={
-                <button
-                  onClick={() => openMail("Bug Report - City Guide AI")}
-                  className="rounded-full border border-[hsl(var(--border))] px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]"
-                >
-                  {t.settings.openEmail}
-                </button>
-              }
-            />
-            <SettingsRow
-              icon={FileText}
-              label={t.settings.privacyPolicy}
-              description={t.settings.privacyPolicySub}
-              action={
-                <button
-                  onClick={() => setPolicyExpanded((v) => !v)}
-                  className="rounded-full border border-[hsl(var(--border))] px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]"
-                >
-                  {policyExpanded ? t.settings.hide : t.settings.open}
-                </button>
-              }
-            />
-
-            {policyExpanded && (
-              <div className="border-t border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.35)] px-5 py-5 sm:px-6">
-                <div className="rounded-[1.5rem] border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.95)] p-4 text-sm leading-6 text-muted-foreground">
-                  <p className="font-semibold text-foreground">{t.settings.policyBriefTitle}</p>
-                  <p className="mt-2">
-                    {t.settings.policyBriefText}
-                  </p>
-                </div>
+                ))}
               </div>
-            )}
-          </SettingsSection>
-        </motion.div>
+            }
+          />
+        </SettingsSection>
 
-        {/* About App Section */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
-          <SettingsSection title={t.settings.aboutApp}>
-            <SettingsRow
-              icon={Sparkles}
-              label={t.settings.appVersion}
-              description={t.settings.appVersionSub}
-              action={
-                <span className="inline-flex items-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.45)] px-3 py-1.5 text-xs font-semibold text-foreground">
-                  v{APP_VERSION}
-                </span>
-              }
-            />
-          </SettingsSection>
-        </motion.div>
+        <SettingsSection title={t.settings.notifications}>
+          <SettingsRow
+            icon={Bell}
+            label={t.settings.notificationsNearby}
+            description={t.settings.notificationsNearbySub}
+            action={
+              <Toggle
+                enabled={notificationsEnabled}
+                onChange={setNotificationsEnabled}
+                label={t.settings.notificationsNearby}
+              />
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t.settings.dataStorage}>
+          <SettingsRow
+            icon={Trash2}
+            label={t.settings.clearCache}
+            description={t.settings.clearCacheSub}
+            action={
+              clearConfirm ? (
+                <div className="flex items-center gap-2">
+                  <Button type="button" variant="outline" size="xs" onClick={() => setClearConfirm(false)}>
+                    {t.settings.cancel}
+                  </Button>
+                  <Button type="button" variant="destructiveOutline" size="xs" onClick={clearCache}>
+                    {t.settings.confirm}
+                  </Button>
+                </div>
+              ) : (
+                <Button type="button" variant="outline" size="xs" onClick={() => setClearConfirm(true)}>
+                  {t.settings.clearCache}
+                </Button>
+              )
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t.settings.account}>
+          <SettingsRow
+            icon={ShieldCheck}
+            label={t.settings.changePassword}
+            description={t.settings.changePasswordSub}
+            action={
+              <Button type="button" variant="outline" size="xs" onClick={() => navigate("/profile")}>
+                {t.settings.changePassword}
+              </Button>
+            }
+          />
+          <SettingsRow
+            icon={LogOut}
+            label={t.settings.signOut}
+            description={t.settings.signOutSub}
+            action={
+              <Button type="button" variant="destructiveOutline" size="xs" onClick={handleLogout}>
+                {t.settings.signOut}
+              </Button>
+            }
+          />
+        </SettingsSection>
+
+        <SettingsSection title={t.settings.support}>
+          <SettingsRow
+            icon={PencilLine}
+            label={t.settings.sendFeedback}
+            description={t.settings.sendFeedbackSub}
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => openMail("Feedback - City Guide AI")}
+              >
+                {t.settings.openEmail}
+              </Button>
+            }
+          />
+          <SettingsRow
+            icon={Bug}
+            label={t.settings.reportBug}
+            description={t.settings.reportBugSub}
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => openMail("Bug Report - City Guide AI")}
+              >
+                {t.settings.openEmail}
+              </Button>
+            }
+          />
+          <SettingsRow
+            icon={FileText}
+            label={t.settings.privacyPolicy}
+            description={t.settings.privacyPolicySub}
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setPolicyExpanded((v) => !v)}
+              >
+                {policyExpanded ? t.settings.hide : t.settings.open}
+              </Button>
+            }
+          />
+
+          {policyExpanded && (
+            <div className="bg-[hsl(var(--secondary)/0.35)] px-5 py-4">
+              <div className="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+                <p className="font-semibold text-[hsl(var(--foreground))]">
+                  {t.settings.policyBriefTitle}
+                </p>
+                <p className="mt-1.5">{t.settings.policyBriefText}</p>
+              </div>
+            </div>
+          )}
+        </SettingsSection>
+
+        <SettingsSection title={t.settings.aboutApp}>
+          <SettingsRow
+            icon={Sparkles}
+            label={t.settings.appVersion}
+            description={t.settings.appVersionSub}
+            action={<Badge variant="default">v{APP_VERSION}</Badge>}
+          />
+        </SettingsSection>
       </div>
     </div>
   );
