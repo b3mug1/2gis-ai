@@ -1,0 +1,23 @@
+maps.b3mug1.dev {
+    encode gzip zstd
+
+    handle_path /api/* {
+        reverse_proxy api:8000
+    }
+
+    handle {
+        reverse_proxy frontend:80
+    }
+}
+
+:80 {
+    encode gzip zstd
+
+    handle_path /api/* {
+        reverse_proxy api:8000
+    }
+
+    handle {
+        reverse_proxy frontend:80
+    }
+}
