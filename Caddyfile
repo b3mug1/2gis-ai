@@ -21,3 +21,4 @@ maps.b3mug1.dev {
         reverse_proxy frontend:80
     }
 }
+
