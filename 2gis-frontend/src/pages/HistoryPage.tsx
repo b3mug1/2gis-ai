@@ -46,6 +46,7 @@ export function HistoryPage() {
         onChange={(e) => setSearchQuery(e.target.value)}
         placeholder={t.history.filterPlaceholder}
         leftIcon={<Filter className="h-4 w-4" />}
+        containerClassName="max-w-xl"
       />
 
       {isLoading ? (
@@ -70,7 +71,7 @@ export function HistoryPage() {
           description={searchQuery ? t.history.noMatchSub : t.history.noHistorySub}
         />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-10">
           {Object.entries(groups).map(([date, items]) => (
             <section key={date} className="space-y-2.5">
               <div className="flex items-center gap-3">
@@ -80,16 +81,16 @@ export function HistoryPage() {
                 <div className="h-px flex-1 bg-[hsl(var(--border))]" />
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] divide-y divide-[hsl(var(--border))]">
+              <div className="divide-y divide-[hsl(var(--border))] border-y border-[hsl(var(--border))]">
                 {items.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => repeatSearch(item.query)}
-                    className="group flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-[hsl(var(--secondary)/0.55)] cursor-pointer"
+                    className="group flex w-full items-center justify-between gap-4 px-1 py-4 text-left transition-colors hover:bg-[hsl(var(--secondary)/0.35)] cursor-pointer"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))] group-hover:bg-[hsl(var(--primary)/0.1)] group-hover:text-[hsl(var(--primary))] transition-colors">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
                         <Search className="h-3.5 w-3.5" />
                       </div>
                       <div className="min-w-0">

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Heart, Trash2, Clock, ExternalLink, ChevronDown, Check } from "lucide-react";
+import { Search, Heart, Trash2, Clock, ExternalLink, ChevronDown, Check, MapPin } from "lucide-react";
 import { useFavorites, useRemoveFavorite } from "@/hooks/useFavorites";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { CardSkeleton } from "@/components/shared/Skeleton";
@@ -142,7 +142,7 @@ export function FavoritesPage() {
           description={searchQuery ? t.history.noMatchSub : t.favorites.emptySub}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="divide-y divide-[hsl(var(--border))] border-y border-[hsl(var(--border))]">
           {filtered.map((fav) => {
             const payload = fav.payload as {
               rating?: number;
@@ -150,68 +150,71 @@ export function FavoritesPage() {
               address?: string;
               reason?: string;
               url_2gis?: string;
+              url?: string;
+              photos?: string[];
+              categories?: string[];
             };
             return (
               <div
                 key={fav.id}
-                className="group flex flex-col justify-between rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 transition-colors hover:border-[hsl(var(--primary)/0.45)]"
+                className="group flex gap-3 py-4 transition-colors hover:bg-[hsl(var(--secondary)/0.28)] sm:gap-5"
               >
-                <div>
-                  <div className="mb-2 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
-                        {fav.place_name}
-                      </h3>
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <Rating value={payload.rating} />
-                        <PriceBadge level={payload.price_category} />
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => removeFav.mutate(fav.id)}
-                      type="button"
-                      aria-label={t.placeCard.favRemoved}
-                      title={t.placeCard.favRemoved}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))] cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))] sm:h-16 sm:w-16">
+                  {payload.photos?.[0] ? (
+                    <img src={payload.photos[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  ) : (
+                    <MapPin className="h-5 w-5" />
+                  )}
+                </div>
 
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+                    <h3 className="min-w-0 text-sm font-semibold text-[hsl(var(--foreground))] transition-colors group-hover:text-[hsl(var(--primary))]">
+                      {fav.place_name}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Rating value={payload.rating} />
+                      <PriceBadge level={payload.price_category} />
+                      {payload.categories?.[0] && (
+                        <span className="text-xs text-[hsl(var(--muted-foreground))]">{payload.categories[0]}</span>
+                      )}
+                    </div>
+                  </div>
                   {payload.address && (
-                    <p className="mb-2 truncate text-xs text-[hsl(var(--muted-foreground))]">
-                      {payload.address}
-                    </p>
+                    <p className="mt-1 truncate text-xs text-[hsl(var(--muted-foreground))]">{payload.address}</p>
                   )}
                   {payload.reason && (
-                    <p className="mb-3 line-clamp-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] p-2.5 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+                    <p className="mt-2 line-clamp-2 max-w-2xl text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
                       {payload.reason}
                     </p>
                   )}
                   {fav.note && (
-                    <div className="mb-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.4)] px-3 py-2 text-xs italic text-[hsl(var(--foreground))]">
-                      &ldquo;{fav.note}&rdquo;
-                    </div>
+                    <p className="mt-2 line-clamp-2 text-xs italic text-[hsl(var(--foreground))]">&ldquo;{fav.note}&rdquo;</p>
                   )}
+                  <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[hsl(var(--muted-foreground))]">
+                    <Clock className="h-3.5 w-3.5" />{t.favorites.savedAgo} {timeAgo(fav.created_at)}
+                  </p>
                 </div>
 
-                <div className="mt-auto flex items-center justify-between gap-2 border-t border-[hsl(var(--border))] pt-3">
-                  <div className="flex items-center gap-1.5 text-[11px] text-[hsl(var(--muted-foreground))]">
-                    <Clock className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-                    <span>
-                      {t.favorites.savedAgo} {timeAgo(fav.created_at)}
-                    </span>
-                  </div>
-
-                  {sanitizeExternalUrl(payload.url_2gis) && (
+                <div className="flex shrink-0 flex-col items-end justify-between gap-2">
+                  <button
+                    onClick={() => removeFav.mutate(fav.id)}
+                    type="button"
+                    aria-label={t.placeCard.favRemoved}
+                    title={t.placeCard.favRemoved}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))] cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                  {sanitizeExternalUrl(payload.url_2gis || payload.url) && (
                     <a
-                      href={sanitizeExternalUrl(payload.url_2gis)}
+                      href={sanitizeExternalUrl(payload.url_2gis || payload.url)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label="Открыть место в 2GIS"
                       className="inline-flex items-center gap-1 text-xs font-medium text-[hsl(var(--primary))] hover:underline"
                     >
-                      <span>2GIS</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <span>2GIS</span><ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>

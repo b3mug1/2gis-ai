@@ -21,25 +21,25 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 border-b border-[hsl(var(--border))] pb-5 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-4 border-b border-[hsl(var(--border))] pb-6 sm:flex-row sm:items-center sm:justify-between",
         className
       )}
     >
       <div className="flex items-start gap-3.5 min-w-0">
         {icon && (
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--primary))] shadow-2xs">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary)/0.08)] text-[hsl(var(--primary))]">
             {icon}
           </div>
         )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-semibold tracking-tight text-[hsl(var(--foreground))] sm:text-2xl">
+            <h1 className="text-[1.55rem] font-semibold tracking-[-0.035em] text-[hsl(var(--foreground))] sm:text-[1.75rem]">
               {title}
             </h1>
             {badge}
           </div>
           {subtitle && (
-            <p className="mt-1 text-xs leading-relaxed text-[hsl(var(--muted-foreground))] sm:text-sm">
+            <p className="mt-1.5 text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">
               {subtitle}
             </p>
           )}

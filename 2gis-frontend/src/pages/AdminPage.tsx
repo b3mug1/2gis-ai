@@ -338,7 +338,7 @@ export function AdminPage() {
               failText: "Down",
             },
             {
-              name: "City Guide AI Engine",
+              name: "QalaMap Search Engine",
               desc: "Нейросетевая модель поиска и рекомендаций",
               icon: Cpu,
               ok: services?.gemini_ai === "operational",

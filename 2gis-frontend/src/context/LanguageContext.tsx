@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 export type Language = "ru" | "en" | "kz";
 
@@ -35,7 +35,7 @@ export const translations = {
       navStart: "Начать поиск",
       aboutTag: "О сервисе",
       aboutTitle: "Новый подход к поиску заведений в вашем городе",
-      aboutDesc: "City Guide AI избавляет от долгих поисков на картах. Вы просто формулируете желание своими словами — «где романтично поужинать до 15 000 тенге» или «тихое кафе для работы с ноутбуком», а наш алгоритм мгновенно подбирает идеальные места.",
+      aboutDesc: "QalaMap избавляет от долгих поисков на картах. Вы просто формулируете желание своими словами — «где романтично поужинать до 15 000 тенге» или «тихое кафе для работы с ноутбуком», а сервис подбирает подходящие места.",
       aboutBtn: "Открыть чат с ИИ",
       ribbonAI: "100% Умный локальный ИИ-поиск",
       ribbon2GIS: "Интеграция с каталогом 2GIS",
@@ -57,11 +57,12 @@ export const translations = {
       stats1Sub: "Рестораны, кофейни, бары с точным рейтингом",
       stats2Title: "ИИ Маршруты 2GIS",
       stats2Sub: "Пешком · Авто · Автобусы",
+      suggestLoading: "Подбираем подсказки",
       popularPrompts: [
-        "Лучшие суши до 10 000 ₸",
-        "Тихое кофейня для работы",
-        "Романтический ужин на двоих",
-        "Ресторан для большой компании",
+        "Суши до 10 000 ₸",
+        "Кофейня с Wi-Fi для работы",
+        "Ужин на двоих",
+        "Тихое место для встречи",
         "Панорамный бар с видом на город",
         "Здоровая еда и обеды",
       ],
@@ -78,8 +79,8 @@ export const translations = {
       title: "ИИ Поиск",
       newChat: "Новый чат",
       map: "Карта",
-      emptyTitle: "Куда бы вы хотели отправиться?",
-      emptySub: "Задайте вопрос на обыкновенном языке — рестораны, суши, тихие кафе для работы или места под ваш бюджет.",
+      emptyTitle: "Куда пойдём сегодня?",
+      emptySub: "Расскажите, какое место ищете в Астане, и мы подберём подходящие варианты.",
       tryAsking: "Попробуйте спросить…",
       placeholder: "Спросите про рестораны, суши, тихие кафе, места в Астане…",
       locationAttached: "Геопозиция прикреплена — поиск с учетом вашего местоположения",
@@ -191,7 +192,8 @@ export const translations = {
       subtitle: "Управление аккаунтом и аналитика ИИ-поисков",
       totalQueries: "Всего запросов",
       savedPlaces: "Сохраненные места",
-      matchScore: "Точность Match",
+      matchScore: "Успешность поиска",
+      searchSuccessSub: "Успешные поиски от общего числа",
       daysActive: "Дней в сервисе",
       recentActivity: "Недавняя активность",
       noActivity: "Записи в истории пока отсутствуют.",
@@ -255,7 +257,7 @@ export const translations = {
       system: "System",
     },
     home: {
-      badge: "AI City Guide & Navigator for Astana",
+      badge: "QalaMap — AI City Guide for Astana",
       heroTitle1: "Find the ",
       heroTitle2: "perfect venue",
       heroTitle3: " for your request",
@@ -269,7 +271,7 @@ export const translations = {
       navStart: "Start Search",
       aboutTag: "About Service",
       aboutTitle: "A New Way to Discover Venues in Your City",
-      aboutDesc: "City Guide AI eliminates tedious manual searching on maps. Simply express your wish naturally — 'where to have a romantic dinner under 15,000 KZT' or 'a quiet cafe to work with a laptop', and our algorithm recommends ideal venues instantly.",
+      aboutDesc: "QalaMap makes it easier to find places on the map. Describe what you need — a romantic dinner under 15,000 KZT or a quiet cafe to work from — and the service finds suitable options.",
       aboutBtn: "Open AI Chat",
       ribbonAI: "100% Smart Local AI Search",
       ribbon2GIS: "Deep 2GIS Catalog Integration",
@@ -291,6 +293,7 @@ export const translations = {
       stats1Sub: "Restaurants, cafes, bars with verified ratings",
       stats2Title: "2GIS AI Routes",
       stats2Sub: "Pedestrian · Car · Bus Lines",
+      suggestLoading: "Finding suggestions",
       popularPrompts: [
         "Best sushi under 10,000 ₸",
         "Quiet coffee shop to work from",
@@ -312,8 +315,8 @@ export const translations = {
       title: "AI Search",
       newChat: "New chat",
       map: "Map",
-      emptyTitle: "Where would you like to go?",
-      emptySub: "Ask me anything — sushi, quiet cafes, romantic dinners, group venues, and more.",
+      emptyTitle: "Where should we go today?",
+      emptySub: "Tell us what kind of place you're looking for in Astana and we'll find suitable options.",
       tryAsking: "Try asking…",
       placeholder: "Ask about restaurants, cafes, places in Astana…",
       locationAttached: "Location attached — results will be near you",
@@ -425,7 +428,8 @@ export const translations = {
       subtitle: "Manage account and view AI search analytics",
       totalQueries: "Total Queries",
       savedPlaces: "Saved Places",
-      matchScore: "AI Match Score",
+      matchScore: "Search success rate",
+      searchSuccessSub: "Successful searches out of total",
       daysActive: "Days Active",
       recentActivity: "Recent Activity",
       noActivity: "No search history recorded yet.",
@@ -503,7 +507,7 @@ export const translations = {
       navStart: "Іздеуді бастау",
       aboutTag: "Сервис туралы",
       aboutTitle: "Қалаңыздағы орындарды іздеудің жаңа тәсілі",
-      aboutDesc: "City Guide AI карталардағы ұзақ іздеулерден арылтады. Сіз жай ғана өз сөзіңізбен тілек білдіресіз — «15 000 теңгеге дейін романтикалық кешкі ас» немесе «ноутбукпен жұмыс істеуге арналған тыныш кафе», ал біздің алгоритм бірден идеалды орындарды ұсынады.",
+      aboutDesc: "QalaMap картадан орын іздеуді жеңілдетеді. Қалағаныңызды өз сөзіңізбен сипаттаңыз — 15 000 теңгеге дейінгі романтикалық кешкі ас немесе жұмыс істеуге арналған тыныш кафе — сервис лайықты нұсқаларды табады.",
       aboutBtn: "ЖИ чатын ашу",
       ribbonAI: "100% Ақылды жергілікті ЖИ-іздеу",
       ribbon2GIS: "2GIS каталогымен интеграция",
@@ -525,6 +529,7 @@ export const translations = {
       stats1Sub: "Нақты рейтингі бар мейрамханалар мен кафелер",
       stats2Title: "2GIS ЖИ Бағыттары",
       stats2Sub: "Жаяу · Авто · Автобустар",
+      suggestLoading: "Ұсыныстарды іздеу",
       popularPrompts: [
         "10 000 ₸ дейінгі үздік суши",
         "Жұмыс үшін тыныш кафе",
@@ -546,8 +551,8 @@ export const translations = {
       title: "ЖИ Іздеу",
       newChat: "Жаңа чат",
       map: "Карта",
-      emptyTitle: "Қайда барғыңыз келеді?",
-      emptySub: "Кез келген сұрақ қойыңыз — мейрамханалар, суши, тыныш кафелер, бюджетке сай орындар.",
+      emptyTitle: "Бүгін қайда барамыз?",
+      emptySub: "Астанадан қандай орын іздейтініңізді айтыңыз — біз лайықты нұсқаларды табамыз.",
       tryAsking: "Сұрап көріңіз…",
       placeholder: "Астанадағы мейрамханалар, кафелер туралы сұраңыз…",
       locationAttached: "Геопозиция бекітілді — нәтижелер сіздің орналасқан жеріңізді ескереді",
@@ -659,7 +664,8 @@ export const translations = {
       subtitle: "Аккаунтты басқару және ЖИ іздеу аналитикасы",
       totalQueries: "Барлық сұраулар",
       savedPlaces: "Сақталған орындар",
-      matchScore: "Сәйкестік дәлдігі",
+      matchScore: "Іздеу сәттілігі",
+      searchSuccessSub: "Жалпы саннан сәтті іздеулер",
       daysActive: "Қызметтегі күндер",
       recentActivity: "Соңғы белсенділік",
       noActivity: "Тарихта жазбалар әлі жоқ.",
@@ -718,16 +724,11 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("ru");
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("app_language") as Language;
-      if (saved === "ru" || saved === "en" || saved === "kz") {
-        setLanguageState(saved);
-      }
-    }
-  }, []);
+  const [language, setLanguageState] = useState<Language>(() => {
+    if (typeof window === "undefined") return "ru";
+    const saved = localStorage.getItem("app_language");
+    return saved === "ru" || saved === "en" || saved === "kz" ? saved : "ru";
+  });
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);

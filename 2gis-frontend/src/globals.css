@@ -6,24 +6,24 @@ html,
 html.light,
 body.light,
 [data-theme="light"] {
-  --background: 210 40% 98%;           /* #F8FAFC App Canvas */
+  --background: 210 20% 98%;           /* #FAFBFC App Canvas */
   --foreground: 221 39% 11%;           /* #111827 Primary Ink */
   --card: 0 0% 100%;                   /* #FFFFFF Surface */
   --card-foreground: 221 39% 11%;      /* #111827 */
   --popover: 0 0% 100%;
   --popover-foreground: 221 39% 11%;
-  --secondary: 210 40% 96%;            /* #F1F5F9 Subtle Surface */
+  --secondary: 210 20% 96%;            /* Quiet surface */
   --secondary-foreground: 221 39% 11%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;     /* #64748B Secondary Ink */
+  --muted: 210 20% 96%;
+  --muted-foreground: 215 12% 45%;     /* Secondary Ink */
   --accent: 214 32% 94%;
   --accent-foreground: 221 39% 11%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --success: 142 71% 40%;
   --warning: 38 92% 48%;
-  --border: 214 32% 91%;               /* #E2E8F0 Hairline Border */
-  --input: 214 32% 91%;
+  --border: 214 18% 90%;               /* Hairline Border */
+  --input: 214 18% 90%;
   --sidebar-bg: 0 0% 100%;
 
   --primary: 221 83% 53%;              /* #2563EB Cobalt Accent */
@@ -31,16 +31,14 @@ body.light,
   --ring: 221 83% 53%;
 
   --font-sans:
-    "Inter",
-    "Plus Jakarta Sans",
+    "Onest",
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     Roboto,
     sans-serif;
   --font-display:
-    "Plus Jakarta Sans",
-    "Inter",
+    "Onest",
     -apple-system,
     BlinkMacSystemFont,
     sans-serif;
@@ -151,7 +149,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.012em;
   text-rendering: optimizeLegibility;
 }
 
@@ -181,6 +179,103 @@ body {
 
 .dark .saas-surface {
   box-shadow: 0 1px 3px 0 hsl(0 0% 0% / 0.3);
+}
+
+/* Shared consumer-facing navigation and search controls. */
+.city-topbar {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.city-nav-link,
+.city-icon-link {
+  display: inline-flex;
+  min-height: 36px;
+  min-width: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9px;
+  padding: 0 9px;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 500;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.city-nav-link:hover,
+.city-icon-link:hover {
+  background: hsl(var(--secondary));
+  color: hsl(var(--foreground));
+}
+
+.city-search-submit {
+  display: inline-flex;
+  min-height: 42px;
+  min-width: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 11px;
+  background: hsl(var(--primary));
+  padding: 0 15px;
+  color: hsl(var(--primary-foreground));
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.city-search-submit:hover {
+  background: hsl(var(--primary) / 0.9);
+}
+
+.city-search-submit:active {
+  transform: scale(0.98);
+}
+
+.city-prompt-chip {
+  min-height: 36px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--card));
+  padding: 0 13px;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 500;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.city-prompt-chip:hover {
+  border-color: hsl(var(--primary) / 0.35);
+  background: hsl(var(--primary) / 0.04);
+  color: hsl(var(--foreground));
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .city-topbar .city-nav-link,
+  .city-topbar .city-icon-link {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0 4px;
+  }
+
+  .city-topbar [role="group"] button {
+    padding-inline: 6px;
+  }
+
+  .city-home .city-nav-link > span {
+    display: none;
+  }
+
+  .city-home .city-nav-link > svg {
+    display: block;
+  }
 }
 
 .subtle-grid {

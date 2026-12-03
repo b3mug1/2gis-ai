@@ -1,50 +1,52 @@
-import { useEffect, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
-  Clock,
-  Compass,
+  ArrowUpRight,
+  Bookmark,
+  Clock3,
+  History,
+  LoaderCircle,
   MapPin,
-  Navigation,
   Search,
-  Sparkles,
   Star,
-  UtensilsCrossed,
+  UserRound,
 } from "lucide-react";
 import { useHistory } from "@/hooks/useHistory";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { discoverService } from "@/services/discoverService";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import type { PlaceRecommendation } from "@/types/api";
 
 export function HomePage() {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isSuggesting, setIsSuggesting] = useState(false);
   const [popularPlaces, setPopularPlaces] = useState<PlaceRecommendation[]>([]);
   const navigate = useNavigate();
   const { data: history } = useHistory();
   const { user } = useAuth();
   const { t } = useLanguage();
   const searchWrapRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLTextAreaElement>(null);
   const suggestTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suggestController = useRef<AbortController | null>(null);
 
-  const categories = [
-    { label: t.home.catLabels.restaurants, count: "240+", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80" },
-    { label: t.home.catLabels.cafes, count: "180+", image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=700&q=80" },
-    { label: t.home.catLabels.bars, count: "95+", image: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=700&q=80" },
-    { label: t.home.catLabels.fastfood, count: "150+", image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80" },
-    { label: t.home.catLabels.bakeries, count: "70+", image: "https://images.unsplash.com/photo-1559553156-2e97137af16f?auto=format&fit=crop&w=700&q=80" },
-    { label: t.home.catLabels.healthy, count: "45+", image: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=700&q=80" },
-  ];
-
   useEffect(() => {
-    discoverService.getPopular(6).then(setPopularPlaces).catch(() => setPopularPlaces([]));
+    let active = true;
+    discoverService
+      .getPopular(4)
+      .then((places) => {
+        if (active) setPopularPlaces(places);
+      })
+      .catch(() => {
+        if (active) setPopularPlaces([]);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -52,9 +54,13 @@ export function HomePage() {
     suggestController.current?.abort();
     suggestController.current = null;
     if (query.trim().length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setIsSuggesting(false);
       return;
     }
 
+    setIsSuggesting(true);
     suggestTimeout.current = setTimeout(async () => {
       const controller = new AbortController();
       suggestController.current = controller;
@@ -69,6 +75,8 @@ export function HomePage() {
           setSuggestions([]);
           setShowSuggestions(false);
         }
+      } finally {
+        if (!controller.signal.aborted) setIsSuggesting(false);
       }
     }, 220);
 
@@ -96,451 +104,226 @@ export function HomePage() {
     navigate(`/chat?q=${encodeURIComponent(finalQuery)}`);
   }
 
-  const recentSearches = history?.slice(0, 5) ?? [];
-  const featuredPlace = popularPlaces[0];
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    handleSearch();
+  }
+
+  function onSearchKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      handleSearch();
+    }
+  }
+
+  const recentSearches = history?.slice(0, 4) ?? [];
 
   return (
-    <div className="min-h-full bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.88)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] md:hidden">
-              <MapPin className="h-3.5 w-3.5" />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold tracking-tight">City Guide AI</span>
-              <Badge variant="primary" className="hidden sm:inline-flex">
-                2GIS Live
-              </Badge>
-            </div>
-          </div>
+    <div className="city-home min-h-dvh bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+      <header className="city-topbar sticky top-0 z-30 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.9)] backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="QalaMap — главная">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--primary))] text-white">
+              <MapPin className="h-4 w-4" />
+            </span>
+            <span className="city-brand-text truncate text-sm font-semibold tracking-tight">QalaMap <span className="hidden font-normal text-[hsl(var(--muted-foreground))] sm:inline">Astana</span></span>
+          </Link>
 
-          <div className="flex items-center gap-2.5">
-            <ThemeSwitcher />
-            {user ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => navigate("/profile")}
-                className="hidden sm:inline-flex gap-2"
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-[hsl(var(--secondary))] text-[11px] font-semibold">
+          <nav className="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Основная навигация">
+            <Link to="/history" className="city-nav-link" aria-label={t.sidebar.history} title={t.sidebar.history}>
+              <History className="h-4 w-4" /><span>{t.sidebar.history}</span>
+            </Link>
+            <Link to="/favorites" className="city-nav-link" aria-label={t.sidebar.favorites} title={t.sidebar.favorites}>
+              <Bookmark className="h-4 w-4" /><span>{t.sidebar.favorites}</span>
+            </Link>
+            <ThemeSwitcher className="ml-1 border-transparent bg-transparent" />
+            <Link
+              to={user ? "/profile" : "/login"}
+              className="city-icon-link ml-1"
+              aria-label={user ? t.sidebar.profile : t.login.signIn}
+              title={user ? user.full_name : t.login.signIn}
+            >
+              {user ? (
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[hsl(var(--secondary))] text-xs font-semibold text-[hsl(var(--foreground))]">
                   {user.full_name.charAt(0).toUpperCase()}
                 </span>
-                <span className="max-w-[110px] truncate">{user.full_name}</span>
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                onClick={() => navigate("/chat")}
-                className="hidden sm:inline-flex"
-              >
-                <span>{t.home.navStart}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            )}
-          </div>
+              ) : (
+                <UserRound className="h-4 w-4" />
+              )}
+            </Link>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-12">
-        {/* Hero Search & Workspace Overview */}
-        <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <section className="city-hero flex min-h-[min(720px,calc(100dvh-56px))] flex-col items-center justify-center py-16 text-center sm:py-20">
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className="lg:col-span-7 space-y-6"
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-[760px]"
           >
-            <div className="space-y-3">
-              <Badge variant="primary" className="gap-1.5 px-2.5 py-1 text-xs">
-                <Sparkles className="h-3 w-3" />
-                {t.home.badge}
-              </Badge>
+            <p className="mb-5 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-[hsl(var(--muted-foreground))]">
+              <MapPin className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
+              ASTANA <span className="font-normal opacity-50">/</span> 2GIS
+            </p>
+            <h1 className="max-w-[700px] text-balance text-[clamp(2.35rem,6vw,4.4rem)] font-semibold leading-[1.06] tracking-[-0.055em]">
+              {t.chat.emptyTitle}
+            </h1>
+            <p className="mx-auto mt-5 max-w-[540px] text-pretty text-base leading-7 text-[hsl(var(--muted-foreground))] sm:text-lg">
+              {t.chat.emptySub}
+            </p>
 
-              <h1 className="text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
-                {t.home.heroTitle1}
-                <span className="text-[hsl(var(--primary))]">{t.home.heroTitle2}</span>
-                {t.home.heroTitle3}
-              </h1>
-
-              <p className="max-w-xl text-sm leading-relaxed text-[hsl(var(--muted-foreground))] sm:text-base">
-                {t.home.heroSubtitle}
-              </p>
-            </div>
-
-            {/* Command Search Input */}
-            <div className="relative max-w-2xl" ref={searchWrapRef}>
+            <div className="relative mx-auto mt-9 max-w-[720px] text-left" ref={searchWrapRef}>
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSearch();
-                }}
-                className="flex items-center gap-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-1.5 shadow-sm transition-shadow focus-within:border-[hsl(var(--primary))] focus-within:ring-2 focus-within:ring-[hsl(var(--primary)/0.15)]"
+                onSubmit={onSubmit}
+                className="city-searchbox group rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2 transition-[border-color,box-shadow] duration-200 focus-within:border-[hsl(var(--primary)/0.55)] focus-within:ring-4 focus-within:ring-[hsl(var(--primary)/0.08)]"
               >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[hsl(var(--muted-foreground))]">
-                  <Search className="h-4 w-4" />
+                <label htmlFor="city-search" className="sr-only">{t.chat.placeholder}</label>
+                <div className="flex items-end gap-2 sm:gap-3">
+                  <Search className="mb-3 ml-2 h-5 w-5 shrink-0 text-[hsl(var(--muted-foreground))]" aria-hidden="true" />
+                  <textarea
+                    ref={searchInputRef}
+                    id="city-search"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      event.currentTarget.style.height = "auto";
+                      event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 132)}px`;
+                    }}
+                    onKeyDown={onSearchKeyDown}
+                    onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                    placeholder={t.home.placeholder}
+                    rows={1}
+                    aria-autocomplete="list"
+                    aria-expanded={showSuggestions}
+                    aria-controls="city-search-suggestions"
+                    className="min-h-11 max-h-32 min-w-0 flex-1 resize-y bg-transparent px-1 py-2.5 text-[15px] leading-6 text-[hsl(var(--foreground))] outline-none placeholder:text-[hsl(var(--muted-foreground)/0.8)]"
+                  />
+                  <button type="submit" className="city-search-submit" aria-label={t.home.searchBtn}>
+                    <span className="hidden sm:inline">{t.home.searchBtn}</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => {
-                    const nextValue = e.target.value;
-                    setQuery(nextValue);
-                    if (nextValue.trim().length < 2) {
-                      setSuggestions([]);
-                      setShowSuggestions(false);
-                    }
-                  }}
-                  onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                  placeholder={t.home.placeholder}
-                  className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[hsl(var(--foreground))] outline-none placeholder:text-[hsl(var(--muted-foreground)/0.75)]"
-                />
-                <Button type="submit" variant="primary" size="md" className="shrink-0">
-                  <span>{t.home.searchBtn}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
+                <div className="mt-1 flex items-center justify-between border-t border-[hsl(var(--border)/0.7)] px-2 pt-2 text-[11px] text-[hsl(var(--muted-foreground))]">
+                  <span>{t.chat.enterHelp}</span>
+                  <span className="hidden sm:inline">{t.home.ribbon2GIS}</span>
+                </div>
               </form>
 
               <AnimatePresence>
                 {showSuggestions && suggestions.length > 0 && (
                   <motion.div
-                    initial={{ opacity: 0, y: -4 }}
+                    id="city-search-suggestions"
+                    role="listbox"
+                    initial={{ opacity: 0, y: -5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.12 }}
-                    className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg"
+                    exit={{ opacity: 0, y: -5 }}
+                    className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-xl"
                   >
-                    <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3.5 py-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
-                        Подсказки
-                      </p>
-                    </div>
-                    <div className="divide-y divide-[hsl(var(--border))]">
-                      {suggestions.map((item, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => {
-                            setQuery(item);
-                            handleSearch(item);
-                          }}
-                          className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--secondary))] cursor-pointer"
-                        >
-                          <Search className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--primary))]" />
-                          <span className="truncate">{item}</span>
-                        </button>
-                      ))}
-                    </div>
+                    {suggestions.map((item, index) => (
+                      <button
+                        key={`${item}-${index}`}
+                        type="button"
+                        role="option"
+                        aria-selected="false"
+                        onClick={() => {
+                          setQuery(item);
+                          handleSearch(item);
+                        }}
+                        className="flex min-h-11 w-full items-center gap-3 border-b border-[hsl(var(--border)/0.7)] px-4 text-left text-sm transition-colors last:border-0 hover:bg-[hsl(var(--secondary))]"
+                      >
+                        <Search className="h-4 w-4 shrink-0 text-[hsl(var(--muted-foreground))]" />
+                        <span className="truncate">{item}</span>
+                      </button>
+                    ))}
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
+            <div className="mt-2 min-h-5 text-center text-xs text-[hsl(var(--muted-foreground))]" aria-live="polite">
+              {isSuggesting && <span className="inline-flex items-center gap-1.5"><LoaderCircle className="h-3.5 w-3.5 animate-spin" /> {t.home.suggestLoading}</span>}
+            </div>
 
-            {/* Quick Prompts */}
-            <div className="flex flex-wrap items-center gap-2">
-              {t.home.popularPrompts.slice(0, 3).map((promptText) => (
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {t.home.popularPrompts.slice(0, 4).map((promptText) => (
                 <button
                   key={promptText}
                   type="button"
                   onClick={() => handleSearch(promptText)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-1.5 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:border-[hsl(var(--primary)/0.5)] hover:bg-[hsl(var(--secondary))] cursor-pointer"
+                  className="city-prompt-chip"
                 >
-                  <Compass className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-                  <span>{promptText}</span>
+                  {promptText}
                 </button>
               ))}
             </div>
 
-            {/* Platform Capabilities Strip */}
-            <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
-              <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3.5">
-                <p className="text-lg font-semibold tracking-tight text-[hsl(var(--primary))] tabular-nums">
-                  {t.home.stats1Val}
-                </p>
-                <p className="mt-0.5 text-xs font-semibold text-[hsl(var(--foreground))]">
-                  {t.home.stats1Label}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[hsl(var(--muted-foreground))]">
-                  {t.home.stats1Sub}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--foreground))]">
-                  <Navigation className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-                  <span>{t.home.stats2Title}</span>
+            {recentSearches.length > 0 && (
+              <div className="mx-auto mt-10 max-w-[680px] border-t border-[hsl(var(--border))] pt-5 text-left">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="inline-flex items-center gap-2 text-xs font-medium text-[hsl(var(--muted-foreground))]">
+                    <Clock3 className="h-3.5 w-3.5" />{t.home.recentTitle}
+                  </p>
+                  <Link to="/history" className="text-xs font-medium text-[hsl(var(--primary))] hover:underline">
+                    {t.home.recentHistory}
+                  </Link>
                 </div>
-                <p className="mt-1.5 text-xs font-medium text-[hsl(var(--foreground))]">
-                  {t.home.stats2Sub}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[hsl(var(--muted-foreground))]">
-                  {t.home.ribbonRoutes}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--foreground))]">
-                  <Sparkles className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-                  <span>{t.home.ribbonAI}</span>
-                </div>
-                <p className="mt-1.5 text-xs font-medium text-[hsl(var(--foreground))]">
-                  {t.home.ribbonReviews}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[hsl(var(--muted-foreground))]">
-                  {t.home.ribbon2GIS}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Column: Featured Place / Live Preview Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, delay: 0.06 }}
-            className="lg:col-span-5"
-          >
-            <div className="overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm">
-              <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-xs font-semibold text-[hsl(var(--foreground))]">
-                    {t.home.topPickTag}
-                  </span>
-                </div>
-                <Link
-                  to="/chat"
-                  className="text-xs font-medium text-[hsl(var(--primary))] hover:underline"
-                >
-                  {t.home.viewAll}
-                </Link>
-              </div>
-
-              <div className="p-4 space-y-4">
-                <div className="relative h-52 overflow-hidden rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))]">
-                  <img
-                    src={
-                      featuredPlace?.photos?.[0] ||
-                      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80"
-                    }
-                    alt={featuredPlace?.name || "Astana dining"}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                  <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-white/80">
-                        {featuredPlace?.categories[0] || "Астана · 2GIS"}
-                      </p>
-                      <h2 className="truncate text-base font-semibold">
-                        {featuredPlace?.name || t.home.aboutTitle}
-                      </h2>
-                    </div>
-                    {featuredPlace?.rating && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-2 py-1 text-xs font-semibold backdrop-blur-sm">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        {featuredPlace.rating.toFixed(1)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {featuredPlace && (
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] px-3 py-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-medium text-[hsl(var(--foreground))]">
-                        {featuredPlace.address || t.home.topPickAll}
-                      </p>
-                      {featuredPlace.reason && (
-                        <p className="truncate text-[11px] text-[hsl(var(--muted-foreground))]">
-                          {featuredPlace.reason}
-                        </p>
-                      )}
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      onClick={() => handleSearch(featuredPlace.name)}
-                    >
-                      Открыть
-                    </Button>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-1.5">
-                  {categories.slice(0, 4).map((cat) => (
+                <div className="flex flex-wrap gap-x-5 gap-y-1">
+                  {recentSearches.map((item) => (
                     <button
-                      key={cat.label}
+                      key={item.id}
                       type="button"
-                      onClick={() => handleSearch(`${cat.label} Астана`)}
-                      className="rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.6)] px-2.5 py-1 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:border-[hsl(var(--primary)/0.5)] hover:text-[hsl(var(--primary))] cursor-pointer"
+                      onClick={() => handleSearch(item.query)}
+                      className="max-w-full truncate py-1 text-sm text-[hsl(var(--muted-foreground))] transition-colors hover:text-[hsl(var(--foreground))]"
                     >
-                      {cat.label}
+                      {item.query}
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
+            )}
           </motion.div>
         </section>
 
-        {/* Recent Searches */}
-        {recentSearches.length > 0 && (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
-                <Clock className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-                {t.home.recentTitle}
-              </h2>
-              <Link
-                to="/history"
-                className="text-xs font-medium text-[hsl(var(--primary))] hover:underline"
-              >
-                {t.home.recentHistory}
-              </Link>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recentSearches.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSearch(item.query)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-1.5 text-xs font-medium text-[hsl(var(--foreground))] transition-colors hover:border-[hsl(var(--primary)/0.5)] hover:bg-[hsl(var(--secondary))] cursor-pointer"
-                >
-                  <Search className="h-3 w-3 text-[hsl(var(--muted-foreground))]" />
-                  <span className="max-w-[220px] truncate">{item.query}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Categories */}
-        <section className="space-y-4">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--primary))]">
-                {t.home.catTag}
-              </p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight text-[hsl(var(--foreground))] sm:text-2xl">
-                {t.home.catTitle}
-              </h2>
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => navigate("/chat")}
-              className="hidden sm:inline-flex"
-            >
-              <span>{t.home.viewAll}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {categories.map((cat) => (
-              <button
-                key={cat.label}
-                type="button"
-                onClick={() => handleSearch(`${cat.label} Астана`)}
-                className="group overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[hsl(var(--primary)/0.5)] hover:shadow-sm cursor-pointer"
-              >
-                <div className="relative h-28 overflow-hidden bg-[hsl(var(--secondary))]">
-                  <img
-                    src={cat.image}
-                    alt={cat.label}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <span className="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
-                    {cat.count}
-                  </span>
-                </div>
-                <div className="p-3">
-                  <h3 className="truncate text-sm font-semibold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
-                    {cat.label}
-                  </h3>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* Popular Places */}
         {popularPlaces.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-end justify-between gap-4">
+          <section className="mx-auto max-w-[900px] border-t border-[hsl(var(--border))] py-10 sm:py-12">
+            <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--primary))]">
-                  {t.home.topPickTag}
-                </p>
-                <h2 className="mt-1 text-xl font-semibold tracking-tight text-[hsl(var(--foreground))] sm:text-2xl">
-                  {t.home.topPickTitle}
-                </h2>
+                <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Астана · 2GIS</p>
+                <h2 className="mt-1 text-xl font-semibold tracking-tight">{t.home.popularNow}</h2>
               </div>
               <Link
-                to="/chat?q=%D0%BF%D0%BE%D0%BF%D1%83%D0%BB%D1%8F%D1%80%D0%BD%D1%8B%D0%B5%20%D0%BC%D0%B5%D1%81%D1%82%D0%B0%20%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B0"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[hsl(var(--primary))] hover:underline"
+                to={`/chat?q=${encodeURIComponent("Популярные места Астана")}`}
+                className="inline-flex items-center gap-1 text-sm font-medium text-[hsl(var(--primary))] hover:underline"
               >
-                <span>{t.home.topPickAll}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                {t.home.topPickAll}<ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {popularPlaces.slice(0, 6).map((place) => (
+            <div className="divide-y divide-[hsl(var(--border))]">
+              {popularPlaces.map((place) => (
                 <button
                   key={place.place_id}
                   type="button"
                   onClick={() => handleSearch(place.name)}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[hsl(var(--primary)/0.5)] hover:shadow-sm cursor-pointer"
+                  className="group flex w-full items-center gap-4 py-4 text-left"
                 >
-                  <div className="relative h-40 w-full overflow-hidden bg-[hsl(var(--secondary))]">
-                    {place.photos && place.photos[0] ? (
-                      <img
-                        src={place.photos[0]}
-                        alt={place.name}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <UtensilsCrossed className="h-6 w-6 text-[hsl(var(--muted-foreground))]" />
-                      </div>
-                    )}
-                    {place.rating && (
-                      <div className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-md bg-[hsl(var(--card)/0.92)] px-2 py-0.5 text-xs font-semibold text-[hsl(var(--foreground))] shadow-xs backdrop-blur-xs">
-                        <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                        {place.rating.toFixed(1)}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
-                    <div>
-                      <p className="text-[11px] font-medium text-[hsl(var(--primary))]">
-                        {place.categories[0] || "Заведение"}
-                      </p>
-                      <h3 className="mt-0.5 line-clamp-1 text-base font-semibold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
-                        {place.name}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
-                        {place.reason || place.address || t.home.aboutDesc}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-[hsl(var(--border))] pt-2.5 text-xs text-[hsl(var(--muted-foreground))]">
-                      <span className="truncate pr-2">{place.address || "Астана"}</span>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[hsl(var(--primary))]">
-                        <span>{t.home.searchBtn}</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </span>
-                    </div>
-                  </div>
+                  {place.photos?.[0] ? (
+                    <img src={place.photos[0]} alt="" loading="lazy" className="h-14 w-16 shrink-0 rounded-lg object-cover" />
+                  ) : (
+                    <span className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))]">
+                      <MapPin className="h-5 w-5" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold group-hover:text-[hsl(var(--primary))]">{place.name}</span>
+                    <span className="mt-1 block truncate text-xs text-[hsl(var(--muted-foreground))]">{place.categories[0] || place.address}</span>
+                  </span>
+                  {place.rating != null && (
+                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{place.rating.toFixed(1)}
+                    </span>
+                  )}
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[hsl(var(--muted-foreground))] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </button>
               ))}
             </div>

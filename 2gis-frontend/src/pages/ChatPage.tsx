@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { motion, AnimatePresence } from "framer-motion";
-import { Map as MapIcon, MessageSquare, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
+import { Bookmark, History, Map as MapIcon, RotateCcw, SlidersHorizontal, Sparkles, Trophy, UserRound, X } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/context/LanguageContext";
 import { ChatWindow } from "@/components/chat/ChatWindow";
@@ -10,6 +10,8 @@ import { ChatInput } from "@/components/chat/ChatInput";
 import { FilterPanel, SearchFilters } from "@/components/chat/FilterPanel";
 import { MapView } from "@/components/map/MapView";
 import { PlaceComparisonModal } from "@/components/compare/PlaceComparisonModal";
+import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
+import { useAuth } from "@/features/auth/AuthContext";
 import { searchService } from "@/services/searchService";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +23,9 @@ export function ChatPage() {
   const [places, setPlaces] = useState<PlaceRecommendation[]>([]);
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"chat" | "map">("chat");
+  const [isWideScreen, setIsWideScreen] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches
+  );
   const [showFilters, setShowFilters] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [filters, setFilters] = useState<SearchFilters>({
@@ -41,6 +46,18 @@ export function ChatPage() {
   const searchControllerRef = useRef<AbortController | null>(null);
   const searchRequestIdRef = useRef(0);
   const { language, t } = useLanguage();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const handleChange = () => {
+      setIsWideScreen(media.matches);
+      if (media.matches) setMobileView("chat");
+    };
+    handleChange();
+    media.addEventListener("change", handleChange);
+    return () => media.removeEventListener("change", handleChange);
+  }, []);
 
   const handleToggleComparePlace = useCallback((place: PlaceRecommendation) => {
     setSelectedComparePlaces((prev) => {
@@ -245,32 +262,57 @@ export function ChatPage() {
     !!filters.max_travel_time_min;
 
   return (
-    <div className="flex h-[calc(100dvh-4rem)] md:h-dvh overflow-hidden bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
+      <header className="city-topbar z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.94)] px-4 backdrop-blur-xl sm:px-6">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="QalaMap — главная">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--primary))] text-white">
+            <MapIcon className="h-4 w-4" />
+          </span>
+          <span className="city-brand-text truncate text-sm font-semibold tracking-tight">QalaMap <span className="hidden font-normal text-[hsl(var(--muted-foreground))] sm:inline">Astana</span></span>
+        </Link>
+        <nav className="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Основная навигация">
+          <Link to="/history" className="city-nav-link" aria-label={t.sidebar.history} title={t.sidebar.history}>
+            <History className="h-4 w-4 sm:hidden" />
+            <span className="hidden sm:inline">{t.sidebar.history}</span>
+          </Link>
+          <Link to="/favorites" className="city-nav-link" aria-label={t.sidebar.favorites} title={t.sidebar.favorites}>
+            <Bookmark className="h-4 w-4 sm:hidden" />
+            <span className="hidden sm:inline">{t.sidebar.favorites}</span>
+          </Link>
+          <ThemeSwitcher className="ml-1 border-transparent bg-transparent" />
+          <Link to={user ? "/profile" : "/login"} className="city-icon-link ml-1" aria-label={user ? t.sidebar.profile : t.login.signIn}>
+            {user ? (
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[hsl(var(--secondary))] text-xs font-semibold text-[hsl(var(--foreground))]">
+                {user.full_name.charAt(0).toUpperCase()}
+              </span>
+            ) : (
+              <UserRound className="h-4 w-4" />
+            )}
+          </Link>
+        </nav>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
       {/* Left Pane: Chat & Search Results */}
       <div
         className={cn(
-          "relative flex min-w-0 flex-1 flex-col xl:border-r xl:border-[hsl(var(--border))]",
-          mobileView === "map" ? "hidden xl:flex" : "flex"
+          "relative flex min-w-0 flex-col border-r border-[hsl(var(--border))]",
+          "w-full lg:w-[40%] lg:flex-none",
+          mobileView === "map" ? "hidden lg:flex" : "flex"
         )}
       >
         {/* Workspace Header */}
         <header className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]">
-                <MessageSquare className="h-4 w-4" />
-              </div>
+              <div className="flex items-center gap-2.5 min-w-0">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h1 className="truncate text-sm font-semibold tracking-tight text-[hsl(var(--foreground))]">
                     {t.chat.title}
                   </h1>
-                  <Badge variant="default" className="hidden sm:inline-flex">
-                    Astana · 2GIS
-                  </Badge>
                 </div>
                 <p className="truncate text-[11px] text-[hsl(var(--muted-foreground))]">
-                  Умный поиск заведений с анализом отзывов 2GIS
+                  {places.length > 0 ? `Найдено мест: ${places.length}` : "Астана · 2GIS"}
                 </p>
               </div>
             </div>
@@ -298,7 +340,7 @@ export function ChatPage() {
               )}
 
               {/* Mobile/Tablet View Switcher */}
-              <div className="inline-flex rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-0.5 xl:hidden">
+              <div className="inline-flex rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-0.5 lg:hidden">
                 <button
                   type="button"
                   onClick={() => setMobileView("chat")}
@@ -462,11 +504,11 @@ export function ChatPage() {
       {/* Right Pane: Interactive 2GIS Map */}
       <div
         className={cn(
-          "flex-col bg-[hsl(var(--background))] p-3 xl:flex xl:w-[440px] 2xl:w-[500px] xl:shrink-0",
+        "min-h-0 flex-col bg-[hsl(var(--background))] lg:flex lg:flex-1",
           mobileView === "map" ? "flex flex-1" : "hidden"
         )}
       >
-        <div className="flex h-full flex-col overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-2xs">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[hsl(var(--card))]">
           <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-4 py-2.5">
             <div className="flex items-center gap-2.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -481,13 +523,13 @@ export function ChatPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Badge variant="outline">2GIS Maps</Badge>
+              <Badge variant="outline">2GIS</Badge>
               <Button
                 type="button"
                 variant="outline"
                 size="xs"
                 onClick={() => setMobileView("chat")}
-                className="xl:hidden"
+                className="lg:hidden"
               >
                 К списку
               </Button>
@@ -499,6 +541,7 @@ export function ChatPage() {
               places={places}
               selectedPlaceId={selectedPlaceId}
               onSelectPlace={setSelectedPlaceId}
+              active={isWideScreen || mobileView === "map"}
             />
           </div>
         </div>
@@ -511,6 +554,7 @@ export function ChatPage() {
         comparisonData={comparisonData}
         isLoading={isComparingLoading}
       />
+      </div>
     </div>
   );
 }

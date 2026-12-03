@@ -13,8 +13,7 @@ export function AuthLayout() {
   }, [isAuthenticated, isLoading, navigate]);
 
   return (
-    <div className="relative min-h-dvh w-full flex items-center justify-center overflow-x-hidden p-4 sm:p-6 bg-[hsl(var(--background))]">
-      <div className="subtle-grid pointer-events-none absolute inset-0 opacity-60" />
+    <div className="flex min-h-dvh w-full items-center justify-center overflow-x-hidden bg-[hsl(var(--background))] p-4 sm:p-6">
       <Outlet />
     </div>
   );

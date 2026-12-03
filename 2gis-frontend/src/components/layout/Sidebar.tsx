@@ -50,7 +50,7 @@ export function Sidebar() {
     <aside
       className={cn(
         "relative z-30 hidden h-dvh shrink-0 flex-col border-r border-[hsl(var(--border))] bg-[hsl(var(--sidebar-bg))] transition-[width] duration-200 ease-out md:flex sticky top-0 select-none",
-        collapsed ? "w-16" : "w-60"
+        collapsed ? "w-16" : "w-56"
       )}
     >
       {/* Header */}
@@ -69,7 +69,7 @@ export function Sidebar() {
           {!collapsed && (
             <div className="flex flex-col min-w-0">
               <span className="text-sm font-semibold tracking-tight text-[hsl(var(--foreground))] truncate">
-                City Guide <span className="text-[hsl(var(--primary))]">AI</span>
+                QalaMap
               </span>
               <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-[hsl(var(--muted-foreground))]">
                 2GIS Astana

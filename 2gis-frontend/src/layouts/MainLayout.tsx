@@ -12,6 +12,7 @@ export function MainLayout() {
 
   const publicRoutes = ["/", "/chat"];
   const isPublic = publicRoutes.includes(location.pathname);
+  const isSearchWorkspace = isPublic;
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated && !isPublic) {
@@ -28,6 +29,22 @@ export function MainLayout() {
   }
 
   if (!isAuthenticated && !isPublic) return null;
+
+  if (isSearchWorkspace) {
+    return (
+      <div className="h-dvh overflow-hidden bg-[hsl(var(--background))]">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+          className="h-full min-h-0"
+        >
+          <Outlet />
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-dvh overflow-hidden bg-[hsl(var(--background))]">

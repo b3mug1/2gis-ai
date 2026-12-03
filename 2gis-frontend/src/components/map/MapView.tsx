@@ -9,6 +9,7 @@ interface MapViewProps {
   center?: { lat: number; lng: number };
   selectedPlaceId?: string | null;
   onSelectPlace?: (placeId: string) => void;
+  active?: boolean;
 }
 
 declare global {
@@ -39,7 +40,7 @@ interface DGMarker {
 interface DGPopup {
   setContent(html: string): DGPopup;
 }
-interface DGBounds {}
+type DGBounds = object;
 interface DGFeatureGroup {
   getBounds(): DGBounds;
 }
@@ -59,7 +60,7 @@ function escapeHtml(value: string): string {
   });
 }
 
-export function MapView({ places, center, selectedPlaceId, onSelectPlace }: MapViewProps) {
+export function MapView({ places, center, selectedPlaceId, onSelectPlace, active = true }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<DGMap | null>(null);
   const markersMapRef = useRef<Map<string, { marker: DGMarker; lat: number; lng: number }>>(new Map());
@@ -76,13 +77,18 @@ export function MapView({ places, center, selectedPlaceId, onSelectPlace }: MapV
   );
 
   useEffect(() => {
+    if (!active) return;
+
     window.__2gisBuildRoute = handleBuildRoute;
     return () => {
       delete window.__2gisBuildRoute;
     };
-  }, [handleBuildRoute]);
+  }, [active, handleBuildRoute]);
 
   useEffect(() => {
+    if (!active) return;
+    const markersById = markersMapRef.current;
+
     const apiKey =
       (typeof import.meta !== "undefined" && import.meta.env?.VITE_TWOGIS_API_KEY) ||
       (typeof import.meta !== "undefined" && import.meta.env?.NEXT_PUBLIC_TWOGIS_API_KEY) ||
@@ -95,7 +101,7 @@ export function MapView({ places, center, selectedPlaceId, onSelectPlace }: MapV
         mapRef.current.remove();
         mapRef.current = null;
       }
-      markersMapRef.current.clear();
+      markersById.clear();
 
       const validPlaces = places.filter((p) => p.latitude != null && p.longitude != null);
       const mapCenter =
@@ -147,7 +153,7 @@ export function MapView({ places, center, selectedPlaceId, onSelectPlace }: MapV
           onSelectPlace?.(place.place_id);
         });
 
-        markersMapRef.current.set(place.place_id, { marker, lat, lng });
+        markersById.set(place.place_id, { marker, lat, lng });
         markers.push(marker);
       });
 
@@ -181,9 +187,9 @@ export function MapView({ places, center, selectedPlaceId, onSelectPlace }: MapV
       if (scriptElement?.onload === initMap) scriptElement.onload = null;
       mapRef.current?.remove();
       mapRef.current = null;
-      markersMapRef.current.clear();
+      markersById.clear();
     };
-  }, [places, center, onSelectPlace]);
+  }, [active, places, center, onSelectPlace]);
 
   // Pan & open popup when selectedPlaceId changes from list
   useEffect(() => {
@@ -201,7 +207,7 @@ export function MapView({ places, center, selectedPlaceId, onSelectPlace }: MapV
 
   return (
     <>
-      <div className="relative h-full w-full overflow-hidden rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))]">
+      <div className="relative h-full w-full overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--secondary))]">
         <div ref={containerRef} className="h-full w-full cursor-pointer" />
         {places.length === 0 && (
           <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card)/0.92)] px-3 py-2 text-xs font-medium text-[hsl(var(--muted-foreground))] shadow-xs backdrop-blur-sm">

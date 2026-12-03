@@ -30,9 +30,9 @@ const NOTIFICATIONS_KEY = "settings_notifications_nearby";
 
 function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]">
-      <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.4)] px-5 py-3">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
+    <section className="border-y border-[hsl(var(--border))]">
+      <div className="px-1 py-3.5">
+        <h2 className="text-xs font-semibold text-[hsl(var(--foreground))]">
           {title}
         </h2>
       </div>
@@ -53,9 +53,9 @@ function SettingsRow({
   action: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-[hsl(var(--secondary)/0.3)] sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 px-1 py-4 transition-colors hover:bg-[hsl(var(--secondary)/0.25)] sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3.5 min-w-0">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--secondary))] text-[hsl(var(--primary))]">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[hsl(var(--primary))]">
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0">
@@ -146,7 +146,7 @@ export function SettingsPage() {
         icon={<Settings className="h-5 w-5" />}
       />
 
-      <div className="space-y-5">
+      <div className="space-y-7">
         <SettingsSection title={t.settings.appearance}>
           <SettingsRow
             icon={Moon}
@@ -267,7 +267,7 @@ export function SettingsPage() {
                 type="button"
                 variant="outline"
                 size="xs"
-                onClick={() => openMail("Feedback - City Guide AI")}
+                onClick={() => openMail("Feedback - QalaMap")}
               >
                 {t.settings.openEmail}
               </Button>
@@ -282,7 +282,7 @@ export function SettingsPage() {
                 type="button"
                 variant="outline"
                 size="xs"
-                onClick={() => openMail("Bug Report - City Guide AI")}
+                onClick={() => openMail("Bug Report - QalaMap")}
               >
                 {t.settings.openEmail}
               </Button>

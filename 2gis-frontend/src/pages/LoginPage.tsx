@@ -87,19 +87,23 @@ export function LoginPage() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="relative z-10 w-full max-w-[400px] rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 sm:p-8 shadow-sm"
+      className="relative z-10 w-full max-w-[420px] rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 sm:p-9"
     >
-      <div className="mb-6 text-center">
+      <div className="mb-7 text-center">
         <Link
           to="/"
-          className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-2xs"
+          aria-label="QalaMap — главная"
+          className="mx-auto mb-6 inline-flex items-center gap-2.5"
         >
-          <MapPin className="h-5 w-5" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">
+            <MapPin className="h-4 w-4" />
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-[hsl(var(--foreground))]">QalaMap <span className="font-normal text-[hsl(var(--muted-foreground))]">Astana</span></span>
         </Link>
-        <h1 className="text-xl font-semibold tracking-tight text-[hsl(var(--foreground))]">
+        <h1 className="text-2xl font-semibold tracking-[-0.035em] text-[hsl(var(--foreground))]">
           {t.login.welcome}
         </h1>
-        <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">{t.login.sub}</p>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[hsl(var(--muted-foreground))]">{t.login.sub}</p>
       </div>
 
       {errorMsg && (

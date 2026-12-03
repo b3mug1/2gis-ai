@@ -1,4 +1,4 @@
-# AI City Guide
+# QalaMap
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
@@ -9,7 +9,7 @@
 [![Gemini AI](https://img.shields.io/badge/Google_Gemini-AI_LLM-4285F4?logo=google&logoColor=white)](https://ai.google.dev)
 [![Docker](https://img.shields.io/badge/Docker_ready-2496ED?logo=docker&logoColor=white)](./docker-compose.yml)
 
-An AI-powered city guide that understands natural language queries, extracts structured search intent via Gemini AI, queries the 2GIS catalog API, scores and ranks places, and returns detailed recommendations with review summaries.
+QalaMap is an AI-powered local discovery service for Astana. It understands natural language queries, extracts structured search intent via Gemini AI, queries the 2GIS catalog API, scores and ranks places, and returns recommendations with review summaries.
 
 ## Architecture
 

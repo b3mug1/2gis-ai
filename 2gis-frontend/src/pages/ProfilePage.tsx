@@ -32,7 +32,7 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const { data: history, isLoading: histLoading } = useHistory();
   const { data: favorites, isLoading: favsLoading } = useFavorites();
-  const { data: stats } = useStatistics();
+  const { data: stats, isLoading: statsLoading } = useStatistics();
   const { t } = useLanguage();
 
   if (!user) {
@@ -45,14 +45,10 @@ export function ProfilePage() {
 
   const totalSearches = history?.length ?? 0;
   const totalFavorites = favorites?.length ?? 0;
+  const totalTrackedSearches = (stats ?? []).reduce((sum, day) => sum + day.total_searches, 0);
+  const successfulSearches = (stats ?? []).reduce((sum, day) => sum + day.successful_searches, 0);
   const successRate =
-    stats && stats.length > 0
-      ? Math.round(
-          (stats.reduce((sum, s) => sum + (s.successful_searches || 0), 0) /
-            (stats.reduce((sum, s) => sum + (s.total_searches || 0), 0) || 1)) *
-            100
-        )
-      : 100;
+    totalTrackedSearches > 0 ? Math.round((successfulSearches / totalTrackedSearches) * 100) : null;
 
   async function handleLogout() {
     await logout();
@@ -133,49 +129,49 @@ export function ProfilePage() {
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+      <div className="grid grid-cols-2 divide-y divide-[hsl(var(--border))] border-y border-[hsl(var(--border))] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="p-4 sm:pl-0">
           <div className="mb-2.5 flex items-center justify-between text-[hsl(var(--muted-foreground))]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Запросы</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{t.profile.totalQueries}</span>
             <Search className="h-4 w-4 text-[hsl(var(--primary))]" />
           </div>
           <p className="text-2xl font-semibold tabular-nums tracking-tight text-[hsl(var(--foreground))]">
             {totalSearches}
           </p>
-          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">В истории поиска</p>
+          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">{t.history.title}</p>
         </div>
 
-        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+        <div className="p-4">
           <div className="mb-2.5 flex items-center justify-between text-[hsl(var(--muted-foreground))]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Избранное</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{t.profile.savedPlaces}</span>
             <Bookmark className="h-4 w-4 text-[hsl(var(--primary))]" />
           </div>
           <p className="text-2xl font-semibold tabular-nums tracking-tight text-[hsl(var(--foreground))]">
             {favsLoading ? "…" : totalFavorites}
           </p>
-          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">Сохраненных мест</p>
+          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">{t.favorites.title}</p>
         </div>
 
-        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+        <div className="p-4">
           <div className="mb-2.5 flex items-center justify-between text-[hsl(var(--muted-foreground))]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Точность ИИ</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{t.profile.matchScore}</span>
             <Sparkles className="h-4 w-4 text-[hsl(var(--primary))]" />
           </div>
           <p className="text-2xl font-semibold tabular-nums tracking-tight text-[hsl(var(--foreground))]">
-            {successRate}%
+            {statsLoading ? "…" : successRate == null ? "—" : `${successRate}%`}
           </p>
-          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">Релевантность</p>
+          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">{t.profile.searchSuccessSub}</p>
         </div>
 
-        <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4">
+        <div className="p-4 sm:pr-0">
           <div className="mb-2.5 flex items-center justify-between text-[hsl(var(--muted-foreground))]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Активность</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{t.profile.daysActive}</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
           </div>
           <p className="text-2xl font-semibold tabular-nums tracking-tight text-[hsl(var(--foreground))]">
-            {stats?.length || 1}
+            {statsLoading ? "…" : stats ? stats.length : "—"}
           </p>
-          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">Дней в сервисе</p>
+          <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">{t.profile.daysActive}</p>
         </div>
       </div>
 

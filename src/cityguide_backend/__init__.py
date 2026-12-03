@@ -1,1 +1,1 @@
-"""AI City Guide backend."""
+"""QalaMap backend."""

@@ -1,5 +1,5 @@
 
-City Guide AI is a Vite + React + TypeScript frontend.
+QalaMap is a Vite + React + TypeScript frontend for AI-assisted local discovery in Astana.
 
 ## Getting Started
 

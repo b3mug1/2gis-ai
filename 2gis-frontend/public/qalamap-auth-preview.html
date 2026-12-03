@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content="QalaMap authentication screen preview." />
+    <title>QalaMap · Sign in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --ink: #f7f8fa;
+        --muted: #9297a3;
+        --line: rgba(255, 255, 255, 0.09);
+        --panel: #111319;
+        --green: #00ffa3;
+        --focus: #7ceac2;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+        background: #05070d;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        overflow-x: hidden;
+        background: #05070d;
+        color: var(--ink);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button,
+      a,
+      input {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .aurora {
+        position: fixed;
+        z-index: 0;
+        top: -18vh;
+        left: -18vw;
+        width: 136vw;
+        height: min(76vh, 650px);
+        pointer-events: none;
+        opacity: 0.8;
+        filter: blur(70px) saturate(112%);
+        background:
+          radial-gradient(ellipse 35% 35% at 29% 31%, rgba(0, 255, 163, 0.22), transparent 78%),
+          radial-gradient(ellipse 41% 34% at 72% 28%, rgba(0, 194, 255, 0.2), transparent 76%),
+          radial-gradient(ellipse 30% 38% at 55% 10%, rgba(124, 58, 237, 0.2), transparent 79%);
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.88) 37%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.88) 37%, transparent 100%);
+      }
+
+      .aurora::before,
+      .aurora::after {
+        position: absolute;
+        content: "";
+        inset: 0;
+      }
+
+      .aurora::before {
+        opacity: 0.62;
+        transform: rotate(-9deg) scale(1.1);
+        background:
+          radial-gradient(ellipse 22% 50% at 22% 38%, rgba(0, 255, 163, 0.17), transparent 75%),
+          radial-gradient(ellipse 24% 52% at 77% 23%, rgba(0, 194, 255, 0.15), transparent 76%);
+      }
+
+      .aurora::after {
+        opacity: 0.45;
+        transform: rotate(13deg) scale(1.15);
+        background: radial-gradient(ellipse 43% 23% at 49% 40%, rgba(124, 58, 237, 0.16), transparent 78%);
+      }
+
+      .stars {
+        position: fixed;
+        z-index: 0;
+        inset: 0 0 auto;
+        height: 48vh;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(to bottom, #000, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000, transparent 100%);
+      }
+
+      .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        border-radius: 50%;
+        background: rgba(235, 248, 255, 0.66);
+        box-shadow: 0 0 8px rgba(183, 232, 255, 0.44);
+      }
+
+      .screen {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        width: min(100%, 460px);
+        min-height: 100vh;
+        min-height: 100dvh;
+        flex-direction: column;
+        margin-inline: auto;
+        padding:
+          max(13px, env(safe-area-inset-top))
+          max(24px, env(safe-area-inset-right))
+          max(19px, env(safe-area-inset-bottom))
+          max(24px, env(safe-area-inset-left));
+      }
+
+      .status-bar {
+        display: flex;
+        height: 25px;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: 1px;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+
+      .status-icons {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .status-icons svg {
+        display: block;
+      }
+
+      .spacer {
+        min-height: clamp(48px, 13vh, 128px);
+        flex: 1 1 auto;
+      }
+
+      .auth-shell {
+        width: 100%;
+        padding-bottom: clamp(8px, 2.4vh, 24px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 29px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.09);
+        color: #f8fbff;
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+      }
+
+      .brand-name {
+        margin: 0;
+        color: #fff;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.055em;
+        line-height: 1.1;
+      }
+
+      .methods {
+        display: grid;
+        grid-template-rows: 1fr;
+        opacity: 1;
+        overflow: hidden;
+        transition: grid-template-rows 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease, margin 300ms ease;
+      }
+
+      .methods-inner {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        gap: 11px;
+        overflow: visible;
+      }
+
+      .screen.email-open .methods {
+        grid-template-rows: 0fr;
+        margin-bottom: 0;
+        opacity: 0;
+      }
+
+      .auth-button {
+        position: relative;
+        display: flex;
+        width: 100%;
+        min-height: 52px;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        padding: 0 48px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.018em;
+        transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+      }
+
+      .auth-button svg {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 auto;
+      }
+
+      .auth-button:active {
+        transform: scale(0.985);
+      }
+
+      .auth-button:disabled {
+        cursor: wait;
+        opacity: 0.66;
+      }
+
+      .auth-button--light {
+        background: #f7f7f8;
+        color: #111217;
+      }
+
+      .auth-button--light:hover {
+        background: #fff;
+      }
+
+      .auth-button--email {
+        background: #1b1b20;
+        color: #fff;
+      }
+
+      .auth-button--email:hover {
+        background: #24252c;
+      }
+
+      .last-used {
+        position: absolute;
+        top: -8px;
+        right: 10px;
+        border-radius: 999px;
+        background: #f7f7f8;
+        padding: 4px 8px;
+        color: #17181d;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+
+      .email-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        margin-top: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: grid-template-rows 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease, margin 320ms ease;
+      }
+
+      .email-panel.is-open {
+        grid-template-rows: 1fr;
+        margin-top: 0;
+        opacity: 1;
+      }
+
+      .email-panel-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .email-form {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        padding-top: 1px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .field label {
+        color: #c6c9d0;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      .field input {
+        width: 100%;
+        height: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: 13px;
+        outline: none;
+        background: rgba(19, 21, 28, 0.88);
+        padding: 0 14px;
+        color: #f7f8fa;
+        font-size: 15px;
+        transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .field input::placeholder {
+        color: #747a87;
+      }
+
+      .field input:focus {
+        border-color: rgba(124, 234, 194, 0.72);
+        background: #141720;
+        box-shadow: 0 0 0 3px rgba(0, 255, 163, 0.09);
+      }
+
+      .field input[aria-invalid="true"] {
+        border-color: rgba(255, 126, 137, 0.72);
+      }
+
+      .password-input {
+        padding-right: 54px !important;
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 0;
+        right: 3px;
+        display: grid;
+        width: 46px;
+        height: 50px;
+        place-items: center;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #a8acb6;
+        cursor: pointer;
+      }
+
+      .password-toggle:hover {
+        color: #fff;
+      }
+
+      .password-toggle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .email-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-top: 3px;
+      }
+
+      .auth-button--submit {
+        background: #f7f7f8;
+        color: #111217;
+      }
+
+      .back-button {
+        min-height: 42px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: #b5b9c3;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .back-button:hover {
+        background: rgba(255, 255, 255, 0.045);
+        color: #fff;
+      }
+
+      .notice {
+        min-height: 0;
+        margin: 0;
+        color: #ffabb3;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .notice:empty {
+        display: none;
+      }
+
+      .legal {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 22px;
+        color: #8b909b;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .legal a {
+        border-radius: 3px;
+        color: inherit;
+        text-decoration: none;
+        text-underline-offset: 3px;
+      }
+
+      .legal a:hover {
+        color: #d1d4db;
+        text-decoration: underline;
+      }
+
+      .legal-separator {
+        color: #565b66;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 359px) {
+        .screen {
+          padding-right: max(20px, env(safe-area-inset-right));
+          padding-left: max(20px, env(safe-area-inset-left));
+        }
+
+        .brand-name {
+          font-size: 24px;
+        }
+
+        .auth-button {
+          padding-inline: 38px;
+          font-size: 14px;
+        }
+      }
+
+      @media (max-height: 690px) {
+        .spacer {
+          min-height: 30px;
+        }
+
+        .brand {
+          margin-bottom: 22px;
+        }
+
+        .auth-shell {
+          padding-bottom: 8px;
+        }
+
+        .legal {
+          margin-top: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="stars" aria-hidden="true">
+      <i class="star" style="left: 12%; top: 16%; opacity: .34"></i>
+      <i class="star" style="left: 27%; top: 8%; opacity: .52"></i>
+      <i class="star" style="left: 43%; top: 20%; opacity: .28"></i>
+      <i class="star" style="left: 66%; top: 11%; opacity: .43"></i>
+      <i class="star" style="left: 83%; top: 23%; opacity: .32"></i>
+      <i class="star" style="left: 91%; top: 9%; opacity: .4"></i>
+    </div>
+
+    <div class="screen" id="screen">
+      <div class="status-bar" aria-label="Device status, 9:41">
+        <span>9:41</span>
+        <span class="status-icons" aria-hidden="true">
+          <svg width="17" height="13" viewBox="0 0 17 13" fill="none">
+            <path d="M1 11.5h2.4V9H1v2.5Zm4.1 0h2.4V6.8H5.1v4.7Zm4.1 0h2.4V4.5H9.2v7Zm4.1 0h2.4V1.5h-2.4v10Z" fill="currentColor" />
+          </svg>
+          <svg width="16" height="13" viewBox="0 0 16 13" fill="none">
+            <path d="M1 4.6a10.1 10.1 0 0 1 14 0M3.4 7a6.6 6.6 0 0 1 9.2 0M5.9 9.5a3 3 0 0 1 4.2 0M8 11.6h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <svg width="25" height="13" viewBox="0 0 25 13" fill="none">
+            <rect x=".6" y=".8" width="20.5" height="11.4" rx="3.2" stroke="currentColor" stroke-opacity=".82" />
+            <path d="M23 4.1v4.8c.9-.4 1.4-1.2 1.4-2.4S23.9 4.5 23 4.1Z" fill="currentColor" fill-opacity=".7" />
+            <rect x="2.4" y="2.5" width="16.8" height="8" rx="1.8" fill="currentColor" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="spacer" aria-hidden="true"></div>
+
+      <main class="auth-shell" aria-labelledby="brand-name">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
+              <path d="M5 18.5 8.2 6l7.6 12.5L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="2.05" fill="#00ffa3" />
+            </svg>
+          </div>
+          <h1 class="brand-name" id="brand-name">QalaMap</h1>
+        </div>
+
+        <div class="methods" id="methods">
+          <div class="methods-inner">
+            <button class="auth-button auth-button--light" id="apple-button" type="button" data-auth-method="apple">
+              <span class="last-used" data-last-badge="apple" hidden>Last used</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M17.1 12.7c0-2.2 1.8-3.2 1.9-3.3a4.2 4.2 0 0 0-3.3-1.8c-1.4-.2-2.7.9-3.4.9-.7 0-1.8-.9-3-.9a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 6.9 1.1 9.1.7 1.1 1.6 2.3 2.7 2.3 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.8-1.2 1.1-2.3 1.2-2.4-.1 0-2.3-.9-2.3-4Zm-2.2-6.5c.6-.8 1-1.8.9-2.8-.9.1-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.8-1.4Z" />
+              </svg>
+              <span>Continue with Apple</span>
+            </button>
+
+            <button class="auth-button auth-button--light" id="google-button" type="button" data-auth-method="google">
+              <span class="last-used" data-last-badge="google" hidden>Last used</span>
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.5 9.5 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z" />
+                <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z" />
+                <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z" />
+                <path fill="#EA4335" d="M24 12c3 0 5.6 1 7.7 3.1l5.8-5.8C34 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z" />
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <button class="auth-button auth-button--email" id="email-open-button" type="button" aria-expanded="false" aria-controls="email-panel">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7" />
+                <path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Continue with Email</span>
+              <span class="last-used" data-last-badge="email" hidden>Last used</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="email-panel" id="email-panel" aria-label="Email sign-in" aria-hidden="true">
+          <div class="email-panel-inner">
+            <form class="email-form" id="email-form" novalidate>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+              </div>
+              <div class="field">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                  <input class="password-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="6" required />
+                  <button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6" />
+                      <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <p class="notice" id="form-notice" role="status" aria-live="polite"></p>
+              <div class="email-actions">
+                <button class="auth-button auth-button--submit" id="submit-button" type="submit">Continue with Email</button>
+                <button class="back-button" id="back-button" type="button">Back to sign-in options</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <p class="notice" id="provider-notice" role="status" aria-live="polite"></p>
+
+        <nav class="legal" aria-label="Legal information">
+          <a href="#privacy-policy" data-legal="privacy">Privacy Policy</a>
+          <span class="legal-separator" aria-hidden="true">·</span>
+          <a href="#terms-of-service" data-legal="terms">Terms of Service</a>
+        </nav>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const LAST_METHOD_KEY = "qalamap_last_auth_method";
+
+        // Set these to the real policy destinations when they are available.
+        const LEGAL_URLS = {
+          privacy: "",
+          terms: "",
+        };
+
+        const screen = document.getElementById("screen");
+        const methods = document.getElementById("methods");
+        const emailPanel = document.getElementById("email-panel");
+        const emailOpenButton = document.getElementById("email-open-button");
+        const backButton = document.getElementById("back-button");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.getElementById("password-toggle");
+        const emailForm = document.getElementById("email-form");
+        const formNotice = document.getElementById("form-notice");
+        const providerNotice = document.getElementById("provider-notice");
+        const submitButton = document.getElementById("submit-button");
+        let noticeTimer = 0;
+        const methodLabels = { apple: "Apple", google: "Google", email: "Email" };
+
+        function readLastMethod() {
+          try {
+            const method = window.localStorage.getItem(LAST_METHOD_KEY);
+            return Object.values(methodLabels).includes(method) ? method : null;
+          } catch {
+            return null;
+          }
+        }
+
+        function showLastMethod() {
+          const lastMethod = readLastMethod();
+          document.querySelectorAll("[data-last-badge]").forEach((badge) => {
+            badge.hidden = methodLabels[badge.dataset.lastBadge] !== lastMethod;
+          });
+        }
+
+        // Call this only after the real authentication provider confirms success.
+        window.qalaMapAuthenticationSucceeded = (method) => {
+          if (!Object.hasOwn(methodLabels, method)) return;
+          try {
+            window.localStorage.setItem(LAST_METHOD_KEY, methodLabels[method]);
+            showLastMethod();
+          } catch {
+            // Authentication must not fail if local storage is unavailable.
+          }
+        };
+
+        function announce(element, message) {
+          element.textContent = message;
+          window.clearTimeout(noticeTimer);
+          noticeTimer = window.setTimeout(() => {
+            if (element.textContent === message) element.textContent = "";
+          }, 6000);
+        }
+
+        function openEmailForm() {
+          screen.classList.add("email-open");
+          methods.inert = true;
+          emailPanel.classList.add("is-open");
+          emailPanel.inert = false;
+          emailPanel.setAttribute("aria-hidden", "false");
+          emailOpenButton.setAttribute("aria-expanded", "true");
+          providerNotice.textContent = "";
+          formNotice.textContent = "";
+          window.setTimeout(() => emailInput.focus({ preventScroll: true }), 180);
+        }
+
+        function closeEmailForm() {
+          screen.classList.remove("email-open");
+          methods.inert = false;
+          emailPanel.classList.remove("is-open");
+          emailPanel.inert = true;
+          emailPanel.setAttribute("aria-hidden", "true");
+          emailOpenButton.setAttribute("aria-expanded", "false");
+          formNotice.textContent = "";
+          emailOpenButton.focus({ preventScroll: true });
+        }
+
+        emailOpenButton.addEventListener("click", openEmailForm);
+        backButton.addEventListener("click", closeEmailForm);
+        emailPanel.inert = true;
+
+        passwordToggle.addEventListener("click", () => {
+          const show = passwordInput.type === "password";
+          passwordInput.type = show ? "text" : "password";
+          passwordToggle.setAttribute("aria-pressed", String(show));
+          passwordToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+          passwordInput.focus({ preventScroll: true });
+        });
+
+        emailInput.addEventListener("input", () => {
+          if (emailInput.validity.valid) emailInput.removeAttribute("aria-invalid");
+          if (formNotice.textContent) formNotice.textContent = "";
+        });
+
+        passwordInput.addEventListener("input", () => {
+          if (passwordInput.value.length >= 6) passwordInput.removeAttribute("aria-invalid");
+          if (formNotice.textContent) formNotice.textContent = "";
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && screen.classList.contains("email-open")) closeEmailForm();
+        });
+
+        document.querySelectorAll("[data-auth-method]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const method = button.dataset.authMethod;
+            const name = method.charAt(0).toUpperCase() + method.slice(1);
+            announce(providerNotice, `${name} sign-in is not connected in this standalone preview.`);
+          });
+        });
+
+        emailForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          formNotice.textContent = "";
+          emailInput.removeAttribute("aria-invalid");
+          passwordInput.removeAttribute("aria-invalid");
+
+          if (!emailInput.value.trim() || !emailInput.validity.valid) {
+            emailInput.setAttribute("aria-invalid", "true");
+            emailInput.focus();
+            announce(formNotice, "Enter a valid email address.");
+            return;
+          }
+
+          if (passwordInput.value.length < 6) {
+            passwordInput.setAttribute("aria-invalid", "true");
+            passwordInput.focus();
+            announce(formNotice, "Password must be at least 6 characters.");
+            return;
+          }
+
+          submitButton.disabled = true;
+          submitButton.setAttribute("aria-busy", "true");
+          submitButton.textContent = "Checking…";
+          window.setTimeout(() => {
+            submitButton.disabled = false;
+            submitButton.removeAttribute("aria-busy");
+            submitButton.textContent = "Continue with Email";
+            announce(formNotice, "Email sign-in is not connected in this standalone preview.");
+          }, 450);
+        });
+
+        document.querySelectorAll("[data-legal]").forEach((link) => {
+          const destination = LEGAL_URLS[link.dataset.legal];
+          if (destination) {
+            link.href = destination;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          } else {
+            link.addEventListener("click", (event) => {
+              event.preventDefault();
+              announce(providerNotice, `${link.textContent} destination is not configured in this preview.`);
+            });
+          }
+        });
+
+        showLastMethod();
+      })();
+    </script>
+  </body>
+</html>
