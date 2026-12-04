@@ -88,7 +88,7 @@ jobs:
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --max-time 10 https://maps.b3mug1.dev/api/health \
               | grep -q '"status":"ok"'; then
-              curl --fail --silent --show-error --max-time 10 https://maps.b3mug1.dev/qalamap-mark.svg >/dev/null
+              curl --fail --silent --show-error --max-time 10 https://maps.b3mug1.dev/qalamap-logo-v2.svg >/dev/null
               echo "Production is healthy at $GITHUB_SHA"
               exit 0
             fi

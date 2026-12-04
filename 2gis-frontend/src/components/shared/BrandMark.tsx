@@ -3,5 +3,5 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ className }: BrandMarkProps) {
-  return <img className={className} src="/qalamap-mark.svg" alt="" aria-hidden="true" draggable="false" />;
+  return <img className={className} src="/qalamap-logo-v2.svg" alt="" aria-hidden="true" draggable="false" />;
 }
