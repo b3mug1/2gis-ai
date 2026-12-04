@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import type { ReactNode } from "react";
 import { useReveal } from "@/hooks/useReveal";
-import { Check, Info, Sparkles, Trophy, X } from "lucide-react";
+import { Check, Info, ListChecks, Loader2, Trophy, X } from "lucide-react";
 import { Rating } from "@/components/shared/Rating";
 import { PriceBadge } from "@/components/shared/PriceBadge";
 import type { ComparePlacesResponse, PlaceRecommendation } from "@/types/api";
@@ -39,11 +39,11 @@ export function PlaceComparisonModal({
           <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-5 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]">
-                <Sparkles className="h-4 w-4" />
+                <ListChecks className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
                 <Dialog.Title className="text-base font-semibold tracking-tight text-[hsl(var(--foreground))]">
-                  AI Сравнение заведений
+                  Сравнение мест
                 </Dialog.Title>
                 <Dialog.Description className="text-xs text-[hsl(var(--muted-foreground))]">
                   Сравниваем {places.length} заведений 2GIS по отзывам и критериям
@@ -65,13 +65,10 @@ export function PlaceComparisonModal({
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]">
-                  <Sparkles className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                 </div>
                 <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
-                  Анализируем места с помощью ИИ...
-                </p>
-                <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
-                  Изучаем отзывы, атмосферу и критерии выбора
+                  Сравниваем места…
                 </p>
               </div>
             ) : comparisonData ? (
@@ -80,7 +77,7 @@ export function PlaceComparisonModal({
                   <div className="mb-1.5 flex items-center gap-2">
                     <Trophy className="h-4 w-4 text-[hsl(var(--primary))]" />
                     <span className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--primary))]">
-                      ИИ Вердикт
+                      Итог
                     </span>
                   </div>
                   <p className="text-sm leading-relaxed text-[hsl(var(--foreground))]">

@@ -5,7 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { Check, Copy, Sparkles } from "lucide-react";
+import { Check, Copy, MapPin } from "lucide-react";
 import { cn } from "@/utils/cn";
 import type { ChatMessage, PlaceRecommendation } from "@/types/api";
 import { SearchResults } from "@/components/search/SearchResults";
@@ -61,8 +61,8 @@ export function AIMessage({
 
   return (
     <div className="flex w-full items-start gap-3">
-      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-2xs">
-        <Sparkles className="h-3.5 w-3.5" />
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))]">
+        <MapPin className="h-3.5 w-3.5" />
       </div>
 
       <div className="min-w-0 flex-1 space-y-3">

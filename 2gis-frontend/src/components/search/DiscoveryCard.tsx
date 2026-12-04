@@ -60,20 +60,20 @@ export function DiscoveryCard({
     <Heart
       size={19}
       strokeWidth={2}
-      fill={saved ? "currentColor" : "rgba(0, 0, 0, 0.35)"}
+      fill={saved ? "currentColor" : "none"}
       className={cn(
         "transition-colors duration-150",
-        saved ? "text-[hsl(var(--primary))]" : "text-white"
+        saved ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--foreground))]"
       )}
       aria-hidden="true"
     />
   );
 
   return (
-    <article className="group relative min-w-0 flex flex-col" data-reveal>
+    <article className="city-place-card group relative flex min-w-0 flex-col" data-reveal>
       {/* Image Frame */}
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[hsl(var(--secondary))]">
-        <Link to={searchUrl} className="block h-full w-full">
+        <Link to={searchUrl} className="block h-full w-full" aria-label={place.name} tabIndex={-1}>
           {canShowPhoto ? (
             <img
               src={activePhoto}
@@ -115,7 +115,7 @@ export function DiscoveryCard({
                   (i) => (i - 1 + validPhotos.length) % validPhotos.length
                 );
               }}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 hidden sm:flex size-7 items-center justify-center rounded-full bg-white/90 text-[#222222] shadow-sm opacity-0 group-hover:opacity-100 hover:scale-105 transition-all cursor-pointer"
+              className="city-card-photo-control left-2"
             >
               <ChevronLeft size={15} />
             </button>
@@ -127,23 +127,15 @@ export function DiscoveryCard({
                 e.stopPropagation();
                 setPhotoIndex((i) => (i + 1) % validPhotos.length);
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex size-7 items-center justify-center rounded-full bg-white/90 text-[#222222] shadow-sm opacity-0 group-hover:opacity-100 hover:scale-105 transition-all cursor-pointer"
+              className="city-card-photo-control right-2"
             >
               <ChevronRight size={15} />
             </button>
 
             <div className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1">
-              {validPhotos.slice(0, 5).map((_, idx) => (
-                <span
-                  key={idx}
-                  className={cn(
-                    "rounded-full transition-all",
-                    idx === photoIndex
-                      ? "size-1.5 bg-white"
-                      : "size-1 bg-white/60"
-                  )}
-                />
-              ))}
+              <span className="rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium tabular-nums text-white">
+                {photoIndex + 1} / {validPhotos.length}
+              </span>
             </div>
           </>
         )}
@@ -157,7 +149,7 @@ export function DiscoveryCard({
             aria-pressed={Boolean(saved)}
             disabled={add.isPending || remove.isPending}
             onClick={toggleFavorite}
-            className="absolute top-2.5 right-2.5 z-10 flex size-9 items-center justify-center rounded-full hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+            className="city-favorite-control"
           >
             {heartIcon}
           </button>
@@ -165,7 +157,7 @@ export function DiscoveryCard({
           <Link
             to="/login"
             aria-label={label}
-            className="absolute top-2.5 right-2.5 z-10 flex size-9 items-center justify-center rounded-full hover:scale-110 transition-transform"
+            className="city-favorite-control"
           >
             {heartIcon}
           </Link>
@@ -173,9 +165,9 @@ export function DiscoveryCard({
       </div>
 
       {/* Metadata */}
-      <Link to={searchUrl} className="mt-3 block space-y-0.5 min-w-0">
+      <Link to={searchUrl} className="block min-w-0 space-y-1 px-3 pb-4 pt-3 sm:px-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[15px] font-semibold leading-snug text-[hsl(var(--foreground))] line-clamp-1 group-hover:text-[hsl(var(--primary))] transition-colors">
+          <h3 className="line-clamp-2 break-words text-sm font-semibold leading-snug text-[hsl(var(--foreground))] transition-colors group-hover:text-[hsl(var(--primary))] sm:text-base">
             {place.name}
           </h3>
           {place.rating != null && place.rating > 0 && (

@@ -7,7 +7,7 @@ import {
   Heart,
   Landmark,
   MapPin,
-  Sparkles,
+  Ticket,
   Trees,
   Utensils,
   Wrench,
@@ -22,13 +22,14 @@ import { useHistory } from "@/hooks/useHistory";
 import { useReveal } from "@/hooks/useReveal";
 import { useLanguage } from "@/context/LanguageContext";
 import { discoverService } from "@/services/discoverService";
+import { sanitizeExternalUrl } from "@/utils/format";
 import type { PlaceRecommendation } from "@/types/api";
 
 const CATEGORIES = [
   { id: "all", icon: Compass, labels: ["Все места", "Explore", "Барлық орын"], match: /./ },
   { id: "food", icon: Utensils, labels: ["Рестораны", "Restaurants", "Мейрамханалар"], match: /ресторан|restaurant|мейрамхана|кафе|bistro/i },
   { id: "coffee", icon: Coffee, labels: ["Кофейни", "Coffee shops", "Кофеханалар"], match: /кофейн|coffee|кофехана|кофе/i },
-  { id: "fun", icon: Sparkles, labels: ["Развлечения", "Entertainment", "Ойын-сауық"], match: /развлеч|entertainment|ойын-сауық|кино|театр|клуб/i },
+  { id: "fun", icon: Ticket, labels: ["Развлечения", "Entertainment", "Ойын-сауық"], match: /развлеч|entertainment|ойын-сауық|кино|театр|клуб/i },
   { id: "sights", icon: Landmark, labels: ["Достопримечательности", "Sights", "Көрікті жерлер"], match: /музе|достопримечательност|museum|landmark|мұражай|ескерткіш/i },
   { id: "date", icon: Heart, labels: ["Для свидания", "Date spots", "Кездесуге"], match: /романтич|romantic|свидан|вино|lounge|лаунж/i },
   { id: "outdoor", icon: Trees, labels: ["На свежем воздухе", "Outdoors", "Таза ауада"], match: /парк|сквер|park|саябақ|набережн/i },
@@ -39,6 +40,7 @@ export function HomePage() {
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [activeId, setActiveId] = useState<string>(CATEGORIES[0].id);
+  const [unavailableHeroPhotos, setUnavailableHeroPhotos] = useState<string[]>([]);
 
   const { language, t } = useLanguage();
   const lang = language === "ru" ? 0 : language === "en" ? 1 : 2;
@@ -85,7 +87,8 @@ export function HomePage() {
       ? allPlaces
       : allPlaces.filter((p) => matchesCategory(p, activeCategory.match));
 
-  const featured = filteredPlaces.slice(0, 8);
+  const featuredCount = activeCategory.id === "all" ? 4 : 8;
+  const featured = filteredPlaces.slice(0, featuredCount);
   const usedIds = new Set(featured.map((p) => p.place_id));
 
   const coffeeSpots =
@@ -107,7 +110,12 @@ export function HomePage() {
   const exploreMore =
     activeCategory.id === "all"
       ? allPlaces.filter((p) => !usedIds.has(p.place_id)).slice(0, 8)
-      : filteredPlaces.slice(8);
+      : filteredPlaces.slice(featuredCount);
+
+  const hero = livePlaces.flatMap((place) => {
+    const photo = place.photos?.map(sanitizeExternalUrl).find((url) => url?.startsWith("https://"));
+    return photo && !unavailableHeroPhotos.includes(photo) ? [{ place, photo }] : [];
+  })[0];
 
   const introRef = useReveal<HTMLElement>("[data-intro]");
   const collectionsRef = useReveal<HTMLDivElement>(
@@ -122,14 +130,14 @@ export function HomePage() {
     : t.home.popularPrompts.slice(0, 3).map((text) => ({ text, isHistory: false }));
 
   const city = pick("Астана", "Astana", "Астана");
-  const aiAction = pick("Найти с ИИ", "Search with AI", "ЖИ арқылы іздеу");
+  const searchAction = pick("Найти", "Search", "Іздеу");
   const placeholder = pick(
     "Найди уютный ресторан для свидания в Астане до 15 000 ₸",
     "Find a cozy date-night restaurant in Astana under ₸15,000",
     "Астанада 15 000 ₸ дейінгі жайлы мейрамхана тап"
   );
 
-  const aiCuratedCollections = [
+  const searchIdeas = [
     {
       title: pick("Уютный ужин для свидания", "Cozy dinner for a date", "Кездесуге арналған жайлы кешкі ас"),
       subtitle: pick("Тихие рестораны с атмосферой до 15 000 ₸", "Quiet atmospheric spots under ₸15,000", "15 000 ₸ дейінгі тыныш мейрамханалар"),
@@ -160,16 +168,16 @@ export function HomePage() {
     <div className="discover-home">
       <DiscoveryHeader />
 
-      {/* Compact Search Hero */}
+      {/* Discovery and search */}
       <section
         ref={introRef}
         aria-labelledby="discover-title"
-        className="border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.45)]"
+        className="city-hero"
       >
-        <div className="discover-container py-7 sm:py-10">
-          <div className="max-w-3xl space-y-5">
-            <div data-intro className="space-y-2">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[hsl(var(--primary))]">
+        <div className="discover-container city-hero-layout" data-photo={Boolean(hero)}>
+          <div className="min-w-0 space-y-6 sm:space-y-8">
+            <div data-intro className="space-y-3">
+              <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--primary))]">
                 <MapPin size={14} aria-hidden="true" />
                 <span>
                   {city}, {pick("Казахстан", "Kazakhstan", "Қазақстан")}
@@ -177,37 +185,50 @@ export function HomePage() {
               </p>
               <h1
                 id="discover-title"
-                className="text-2xl sm:text-4xl font-bold tracking-[-0.035em] text-[hsl(var(--foreground))]"
+                className="city-hero-title"
               >
                 {pick(
-                  "Откройте лучшие места Астаны",
-                  "Discover the best places in Astana",
-                  "Астананың үздік орындарын ашыңыз"
+                  "Куда пойдём в Астане?",
+                  "Where to in Astana?",
+                  "Астанада қайда барамыз?"
                 )}
               </h1>
-              <p className="text-sm sm:text-base text-[hsl(var(--muted-foreground))]">
+              <p className="max-w-md text-base leading-relaxed text-[hsl(var(--muted-foreground))]">
                 {pick(
-                  "Опишите планы своими словами — ИИ подберёт реальные места из каталога 2GIS.",
-                  "Describe what you are looking for — AI matches real places from 2GIS.",
-                  "Жоспарыңызды өз сөзіңізбен жазыңыз — ЖИ 2GIS каталогынан нақты орындарды табады."
+                  "Расскажите, что ищете. Подберём места из каталога 2GIS.",
+                  "Tell us what you’re looking for. Find places from the 2GIS catalog.",
+                  "Не іздегеніңізді айтыңыз. 2GIS каталогынан орындар ұсынамыз."
                 )}
               </p>
             </div>
 
-            <div data-intro>
+            <div className="relative z-10">
               <PlaceSearchBar
                 value={query}
                 onChange={setQuery}
                 onSubmit={search}
                 placeholder={placeholder}
-                actionLabel={aiAction}
+                actionLabel={searchAction}
                 suggestions={suggestions}
                 isSuggestLoading={suggest.isFetching}
                 suggestLoadingLabel={t.home.suggestLoading}
+                clearLabel={pick("Очистить поиск", "Clear search", "Іздеуді тазарту")}
                 quickPrompts={quickPrompts}
               />
             </div>
           </div>
+          {hero && (
+            <button type="button" className="city-hero-photo" onClick={() => search(hero.place.name)}>
+              <img src={hero.photo} alt="" fetchPriority="high" onError={() => setUnavailableHeroPhotos((photos) => [...photos, hero.photo])} />
+              <span className="city-hero-caption">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{hero.place.name}</span>
+                  {hero.place.address && <span className="block truncate text-xs text-[hsl(var(--muted-foreground))]">{hero.place.address}</span>}
+                </span>
+                <ArrowUpRight size={18} className="shrink-0" aria-hidden="true" />
+              </span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -223,7 +244,7 @@ export function HomePage() {
       <main className="discover-container py-8 sm:py-10 space-y-12 sm:space-y-14">
         <div ref={collectionsRef} className="space-y-12 sm:space-y-14">
           {/* Primary Collection */}
-          <section aria-labelledby="section-featured">
+          <section id="discovery-results" aria-labelledby="section-featured">
             <SectionHeading
               id="section-featured"
               title={
@@ -233,10 +254,10 @@ export function HomePage() {
               }
               subtitle={
                 activeCategory.id === "all"
-                  ? pick("Проверенные места города по данным 2GIS", "Verified city places from 2GIS", "2GIS деректері бойынша тексерілген орындар")
+                  ? pick("Места из каталога 2GIS", "Places from the 2GIS catalog", "2GIS каталогындағы орындар")
                   : undefined
               }
-              actionLabel={aiAction}
+              actionLabel={searchAction}
               onAction={() =>
                 search(
                   activeCategory.id === "all"
@@ -248,10 +269,10 @@ export function HomePage() {
 
             {popular.isPending ? (
               <div
-                className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8"
+                className="city-place-grid"
                 aria-busy="true"
               >
-                {Array.from({ length: 8 }).map((_, i) => (
+                {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="space-y-2.5">
                     <div className="aspect-[4/3] w-full rounded-2xl skeleton" />
                     <div className="h-4 w-3/4 rounded-md skeleton" />
@@ -260,7 +281,7 @@ export function HomePage() {
                 ))}
               </div>
             ) : featured.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+              <div className="city-place-grid">
                 {featured.map((place, index) => (
                   <DiscoveryCard
                     key={place.place_id}
@@ -284,7 +305,7 @@ export function HomePage() {
                     <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">
                       {popular.isError
                         ? pick("Проверьте соединение и попробуйте снова.", "Check your connection and retry.", "Байланысты тексеріп, қайталап көріңіз.")
-                        : pick("Запустите ИИ-поиск, чтобы найти актуальные места в 2GIS.", "Run an AI search to find live 2GIS places.", "2GIS-тен өзекті орындарды табу үшін ЖИ-іздеуді қосыңыз.")}
+                        : pick("Попробуйте поиск по каталогу 2GIS.", "Try searching the 2GIS catalog.", "2GIS каталогынан іздеп көріңіз.")}
                     </p>
                   </div>
                 </div>
@@ -300,7 +321,7 @@ export function HomePage() {
                   <span>
                     {popular.isError
                       ? pick("Повторить", "Retry", "Қайталау")
-                      : aiAction}
+                      : searchAction}
                   </span>
                 </button>
               </div>
@@ -316,7 +337,7 @@ export function HomePage() {
                 actionLabel={pick("Все кофейни", "All coffee shops", "Барлық кофеханалар")}
                 onAction={() => search(pick("Уютные кофейни в Астане", "Cozy coffee shops in Astana", "Астанадағы жайлы кофеханалар"))}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+              <div className="city-place-grid">
                 {coffeeSpots.map((place) => (
                   <DiscoveryCard key={place.place_id} place={place} />
                 ))}
@@ -330,10 +351,10 @@ export function HomePage() {
               <SectionHeading
                 id="section-date"
                 title={pick("Для свидания", "Perfect for a date", "Кездесуге тамаша")}
-                actionLabel={pick("Подобрать с ИИ", "Find with AI", "ЖИ-мен таңдау")}
+                actionLabel={searchAction}
                 onAction={() => search(pick("Романтический ресторан для свидания в Астане", "Romantic restaurant for a date in Astana", "Астанада кездесуге арналған мейрамхана"))}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+              <div className="city-place-grid">
                 {dateSpots.map((place) => (
                   <DiscoveryCard key={place.place_id} place={place} />
                 ))}
@@ -347,10 +368,10 @@ export function HomePage() {
               <SectionHeading
                 id="section-more"
                 title={pick("Места для новых открытий", "Places to explore", "Жаңа ашылуларға арналған орындар")}
-                actionLabel={aiAction}
+                actionLabel={searchAction}
                 onAction={() => search(pick("Интересные места в Астане", "Interesting places in Astana", "Астанадағы қызықты орындар"))}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+              <div className="city-place-grid">
                 {exploreMore.map((place) => (
                   <DiscoveryCard key={place.place_id} place={place} />
                 ))}
@@ -359,22 +380,17 @@ export function HomePage() {
           )}
         </div>
 
-        {/* AI Recommendations Section */}
+        {/* Search ideas */}
         <section
           aria-labelledby="section-ai-ideas"
           className="pt-4 border-t border-[hsl(var(--border))]"
         >
           <SectionHeading
             id="section-ai-ideas"
-            title={pick("ИИ-подборки под ваш сценарий", "AI recommendations by mood", "Көңіл күйіңізге сай ЖИ-жинақтар")}
-            subtitle={pick(
-              "Выберите готовый запрос — ИИ проанализирует 2GIS и соберёт персональный список.",
-              "Pick a scenario — AI analyzes 2GIS and builds a tailored shortlist.",
-              "Дайын сұранысты таңдаңыз — ЖИ 2GIS деректерін талдап, жеке тізім жасайды."
-            )}
+            title={pick("Идеи для поиска", "Search ideas", "Іздеу идеялары")}
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {aiCuratedCollections.map(({ title, subtitle, query: promptQuery, icon: Icon }) => (
+            {searchIdeas.map(({ title, subtitle, query: promptQuery, icon: Icon }) => (
               <button
                 key={title}
                 type="button"

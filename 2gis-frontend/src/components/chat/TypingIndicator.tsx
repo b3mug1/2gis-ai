@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { animate, createScope, stagger } from "animejs";
-import { Sparkles } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 export function TypingIndicator() {
   const dotsRef = useRef<HTMLDivElement>(null);
@@ -31,7 +31,7 @@ export function TypingIndicator() {
   return (
     <div className="flex items-center gap-3 py-1">
       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">
-        <Sparkles className="h-3.5 w-3.5" />
+        <MapPin className="h-3.5 w-3.5" />
       </div>
       <div
         ref={dotsRef}

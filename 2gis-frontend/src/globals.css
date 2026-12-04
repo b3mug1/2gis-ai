@@ -59,29 +59,29 @@ body.dark,
 html[data-theme="dark"],
 body[data-theme="dark"],
 .dark {
-  --background: 222 47% 6%;            /* #090D16 */
-  --foreground: 210 40% 98%;           /* #F8FAFC */
-  --card: 222 47% 9%;                  /* #0F172A */
-  --card-foreground: 210 40% 98%;
-  --popover: 222 47% 9%;
-  --popover-foreground: 210 40% 98%;
-  --secondary: 217 33% 14%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 13%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 217 33% 17%;
-  --accent-foreground: 210 40% 98%;
+  --background: 0 0% 8%;
+  --foreground: 30 10% 94%;
+  --card: 0 0% 12%;
+  --card-foreground: 30 10% 94%;
+  --popover: 0 0% 14%;
+  --popover-foreground: 30 10% 94%;
+  --secondary: 0 0% 16%;
+  --secondary-foreground: 30 10% 94%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 30 4% 70%;
+  --accent: 0 0% 20%;
+  --accent-foreground: 30 10% 94%;
   --destructive: 0 75% 58%;
   --destructive-foreground: 0 0% 100%;
   --success: 142 70% 45%;
   --warning: 38 92% 55%;
-  --border: 217 33% 19%;
-  --input: 217 33% 19%;
-  --sidebar-bg: 222 47% 7%;
+  --border: 0 0% 24%;
+  --input: 0 0% 28%;
+  --sidebar-bg: 0 0% 10%;
 
-  --primary: 217 91% 68%;              /* Luminous QalaMap blue */
-  --primary-foreground: 222 47% 6%;
-  --ring: 217 91% 68%;
+  --primary: 219 66% 74%;
+  --primary-foreground: 0 0% 8%;
+  --ring: 219 66% 74%;
 }
 
 :root.dark.low-light,
@@ -91,21 +91,23 @@ html[data-theme="dark"][data-low-light="true"],
 body[data-theme="dark"][data-low-light="true"],
 .dark.low-light {
   --background: 0 0% 0%;
-  --foreground: 210 40% 88%;
-  --card: 240 6% 4%;
-  --card-foreground: 210 40% 90%;
-  --popover: 240 6% 4%;
-  --popover-foreground: 210 40% 90%;
-  --secondary: 240 5% 8%;
-  --secondary-foreground: 210 40% 88%;
-  --muted: 240 5% 7%;
-  --muted-foreground: 215 15% 55%;
-  --border: 240 5% 13%;
-  --input: 240 5% 13%;
+  --foreground: 30 6% 86%;
+  --card: 0 0% 6%;
+  --card-foreground: 30 6% 86%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 30 6% 86%;
+  --secondary: 0 0% 10%;
+  --secondary-foreground: 30 6% 86%;
+  --muted: 0 0% 9%;
+  --muted-foreground: 30 4% 62%;
+  --accent: 0 0% 14%;
+  --accent-foreground: 30 6% 86%;
+  --border: 0 0% 18%;
+  --input: 0 0% 22%;
   --sidebar-bg: 0 0% 0%;
-  --primary: 217 91% 68%;
-  --primary-foreground: 222 47% 6%;
-  --ring: 217 91% 68%;
+  --primary: 219 48% 68%;
+  --primary-foreground: 0 0% 8%;
+  --ring: 219 48% 68%;
 }
 
 @theme {
@@ -299,6 +301,147 @@ body {
   width: min(100%, var(--discover-width));
   margin-inline: auto;
   padding-inline: var(--discover-gutter);
+}
+
+.city-hero {
+  background: hsl(var(--secondary) / .48);
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.city-hero-layout {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  padding-block: clamp(28px, 5vw, 64px);
+}
+
+.city-hero-title {
+  max-width: 16ch;
+  font-size: clamp(2.1rem, 4.7vw, 4.35rem);
+  font-weight: 720;
+  letter-spacing: -.05em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.city-hero-photo {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--discover-radius-lg);
+  background: hsl(var(--card));
+  text-align: left;
+  cursor: pointer;
+}
+
+.city-hero-photo img {
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+}
+
+.city-hero-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.city-category-list {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 12px 4px;
+  scroll-padding-inline: 4px;
+}
+
+.city-category-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 13px;
+  border-radius: 12px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color var(--discover-fast), color var(--discover-fast);
+}
+
+.city-category-button:hover:not([aria-pressed="true"]) {
+  background: hsl(var(--secondary));
+}
+
+.city-place-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 24px);
+}
+
+.city-place-card {
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--discover-radius);
+  background: hsl(var(--card));
+  transition: border-color var(--discover-fast), box-shadow var(--discover-fast);
+}
+
+.city-place-card:hover,
+.city-place-card:focus-within {
+  border-color: hsl(var(--primary) / .28);
+  box-shadow: var(--discover-shadow-card);
+}
+
+.city-card-photo-control,
+.city-favorite-control {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 50%;
+  background: hsl(var(--card));
+  cursor: pointer;
+}
+
+.city-card-photo-control {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.city-favorite-control {
+  top: 8px;
+  right: 8px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .city-card-photo-control {
+    opacity: 0;
+    transition: opacity var(--discover-fast);
+  }
+
+  .city-place-card:hover .city-card-photo-control,
+  .city-place-card:focus-within .city-card-photo-control {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 768px) {
+  .city-place-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .city-hero-layout[data-photo="true"] {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 60px);
+  }
+
+  .city-place-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .discover-home,

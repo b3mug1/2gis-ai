@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import { Map as MapIcon, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
+import { Map as MapIcon, RotateCcw, SlidersHorizontal, ListChecks, Trophy, X } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/context/LanguageContext";
 import { animateOverlayEnter } from "@/lib/motion";
@@ -280,16 +280,16 @@ export function ChatPage() {
         )}
       >
         {/* Workspace Header */}
-        <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-3 sm:px-6">
-          <div className="flex items-center justify-between gap-3">
+        <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="truncate text-sm font-semibold tracking-tight text-[hsl(var(--foreground))]">
+                  <h1 className="text-lg font-semibold tracking-tight text-[hsl(var(--foreground))]">
                     {t.chat.title}
                   </h1>
                 </div>
-                <p className="truncate text-[11px] text-[hsl(var(--muted-foreground))]">
+                <p className="truncate text-xs text-[hsl(var(--muted-foreground))]" aria-live="polite">
                   {places.length > 0 ? `Найдено мест: ${places.length}` : "Астана · 2GIS"}
                 </p>
               </div>
@@ -300,8 +300,10 @@ export function ChatPage() {
                 type="button"
                 variant={showFilters ? "primary" : "outline"}
                 size="xs"
+                aria-label="Фильтры"
+                aria-expanded={showFilters}
                 onClick={() => setShowFilters((f) => !f)}
-                className="relative"
+                className="relative min-h-10 min-w-10"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Фильтры</span>
@@ -311,7 +313,7 @@ export function ChatPage() {
               </Button>
 
               {messages.length > 0 && (
-                <Button type="button" variant="outline" size="xs" onClick={clearChat}>
+                <Button type="button" variant="outline" size="xs" onClick={clearChat} aria-label={t.chat.newChat} className="min-h-10 min-w-10">
                   <RotateCcw className="h-3 w-3" />
                   <span className="hidden sm:inline">{t.chat.newChat}</span>
                 </Button>
@@ -321,9 +323,10 @@ export function ChatPage() {
               <div className="inline-flex rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--secondary))] p-0.5 lg:hidden">
                 <button
                   type="button"
+                  aria-pressed={mobileView === "chat"}
                   onClick={() => setMobileView("chat")}
                   className={cn(
-                    "rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                    "min-h-10 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                     mobileView === "chat"
                       ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-2xs"
                       : "text-[hsl(var(--muted-foreground))]"
@@ -333,9 +336,10 @@ export function ChatPage() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={mobileView === "map"}
                   onClick={() => setMobileView("map")}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                    "inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
                     mobileView === "map"
                       ? "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-2xs"
                       : "text-[hsl(var(--muted-foreground))]"
@@ -352,6 +356,7 @@ export function ChatPage() {
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
+              aria-pressed={filters.open_now}
               onClick={() => setFilters((f) => ({ ...f, open_now: !f.open_now }))}
               className={cn(
                 "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
@@ -364,6 +369,7 @@ export function ChatPage() {
             </button>
             <button
               type="button"
+              aria-pressed={filters.min_rating === 4.5}
               onClick={() =>
                 setFilters((f) => ({ ...f, min_rating: f.min_rating === 4.5 ? 0 : 4.5 }))
               }
@@ -378,6 +384,7 @@ export function ChatPage() {
             </button>
             <button
               type="button"
+              aria-pressed={filters.travel_mode === "walking"}
               onClick={() =>
                 setFilters((f) => ({
                   ...f,
@@ -395,6 +402,7 @@ export function ChatPage() {
             </button>
             <button
               type="button"
+              aria-pressed={filters.travel_mode === "driving"}
               onClick={() =>
                 setFilters((f) => ({
                   ...f,
@@ -438,7 +446,7 @@ export function ChatPage() {
               className="absolute bottom-24 left-4 right-4 z-20 mx-auto flex max-w-lg items-center justify-between rounded-2xl border border-[hsl(var(--primary))] bg-[hsl(var(--card))] px-4 py-2.5 shadow-[var(--discover-shadow-elevated)]"
             >
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[hsl(var(--primary))]" />
+                <ListChecks className="h-4 w-4 text-[hsl(var(--primary))]" />
                 <span className="text-xs font-semibold text-[hsl(var(--foreground))]">
                   Выбрано {selectedComparePlaces.length} заведения
                 </span>
@@ -452,7 +460,7 @@ export function ChatPage() {
                   disabled={selectedComparePlaces.length < 2}
                 >
                   <Trophy className="h-3 w-3" />
-                  <span>Сравнить в ИИ</span>
+                  <span>Сравнить места</span>
                 </Button>
                 <button
                   type="button"
@@ -503,7 +511,7 @@ export function ChatPage() {
                 variant="outline"
                 size="xs"
                 onClick={() => setMobileView("chat")}
-                className="lg:hidden"
+                className="min-h-10 lg:hidden"
               >
                 К списку
               </Button>

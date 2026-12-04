@@ -8,7 +8,7 @@ export const translations = {
   ru: {
     sidebar: {
       home: "Главная",
-      chat: "ИИ Поиск",
+      chat: "Поиск мест",
       history: "История",
       favorites: "Избранное",
       profile: "Профиль",
@@ -29,7 +29,7 @@ export const translations = {
       placeholder: "Суши возле Astana IT University до 10 000 ₸...",
       searchBtn: "Найти",
       navMain: "Главная",
-      navAI: "ИИ Поиск",
+      navAI: "Поиск мест",
       navHistory: "История",
       navFav: "Избранное",
       navStart: "Начать поиск",
@@ -76,7 +76,7 @@ export const translations = {
       },
     },
     chat: {
-      title: "ИИ Поиск",
+      title: "Поиск мест",
       newChat: "Новый чат",
       map: "Карта",
       emptyTitle: "Куда пойдём сегодня?",
@@ -114,8 +114,8 @@ export const translations = {
       photos: "Фото",
     },
     compareModal: {
-      title: "AI Сравнение заведений",
-      verdict: "ИИ Вердикт",
+      title: "Сравнение мест",
+      verdict: "Итог",
       winner: "Лучший вариант",
       bestFor: "Идеально для",
       pros: "Плюсы",
@@ -244,7 +244,7 @@ export const translations = {
   en: {
     sidebar: {
       home: "Home",
-      chat: "AI Search",
+      chat: "Find places",
       history: "History",
       favorites: "Favorites",
       profile: "Profile",
@@ -265,7 +265,7 @@ export const translations = {
       placeholder: "Sushi near Astana IT University under 10,000 ₸…",
       searchBtn: "Search",
       navMain: "Home",
-      navAI: "AI Search",
+      navAI: "Find places",
       navHistory: "History",
       navFav: "Favorites",
       navStart: "Start Search",
@@ -312,7 +312,7 @@ export const translations = {
       },
     },
     chat: {
-      title: "AI Search",
+      title: "Find places",
       newChat: "New chat",
       map: "Map",
       emptyTitle: "Where should we go today?",
@@ -350,8 +350,8 @@ export const translations = {
       photos: "Photos",
     },
     compareModal: {
-      title: "AI Venue Comparison",
-      verdict: "AI Verdict",
+      title: "Compare places",
+      verdict: "Summary",
       winner: "Top Pick",
       bestFor: "Best for",
       pros: "Pros",
@@ -480,7 +480,7 @@ export const translations = {
   kz: {
     sidebar: {
       home: "Басты бет",
-      chat: "ЖИ Іздеу",
+      chat: "Орын іздеу",
       history: "Тарих",
       favorites: "Таңдаулылар",
       profile: "Профиль",
@@ -501,7 +501,7 @@ export const translations = {
       placeholder: "Astana IT University жанындағы суши 10 000 ₸ дейін…",
       searchBtn: "Іздеу",
       navMain: "Басты бет",
-      navAI: "ЖИ Іздеу",
+      navAI: "Орын іздеу",
       navHistory: "Тарих",
       navFav: "Таңдаулылар",
       navStart: "Іздеуді бастау",
@@ -548,7 +548,7 @@ export const translations = {
       },
     },
     chat: {
-      title: "ЖИ Іздеу",
+      title: "Орын іздеу",
       newChat: "Жаңа чат",
       map: "Карта",
       emptyTitle: "Бүгін қайда барамыз?",
@@ -587,7 +587,7 @@ export const translations = {
     },
     compareModal: {
       title: "Орындарды ЖИ салыстыру",
-      verdict: "ЖИ Вердикті",
+      verdict: "Қорытынды",
       winner: "Үздік нұсқа",
       bestFor: "Ыңғайлы",
       pros: "Артықшылықтары",

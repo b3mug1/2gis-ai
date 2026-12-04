@@ -11,7 +11,7 @@ import {
   Navigation,
   Phone,
   Share2,
-  Sparkles,
+  ListChecks,
 } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { formatDistance, sanitizeExternalUrl } from "@/utils/format";
@@ -135,8 +135,7 @@ export function PlaceCard({
                   {place.name}
                 </h3>
                 {isTop && (
-                  <Badge variant="primary" className="gap-1">
-                    <Sparkles className="h-2.5 w-2.5" />
+                  <Badge variant="secondary">
                     {t.placeCard.topPickBadge}
                   </Badge>
                 )}
@@ -286,7 +285,7 @@ export function PlaceCard({
                 size="xs"
                 onClick={onToggleCompare}
               >
-                <Sparkles className="h-3 w-3" />
+                <ListChecks className="h-3 w-3" aria-hidden="true" />
                 <span>{isCompared ? t.placeCard.selectedForCompare : t.placeCard.compare}</span>
               </Button>
             )}

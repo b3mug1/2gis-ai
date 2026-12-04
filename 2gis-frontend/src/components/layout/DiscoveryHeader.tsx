@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Bookmark,
   Compass,
@@ -23,11 +23,18 @@ import { animateOverlayEnter } from "@/lib/motion";
 import { cn } from "@/utils/cn";
 
 export function DiscoveryHeader() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const menuLabel = {
+    ru: mobileMenuOpen ? "Закрыть меню" : "Открыть меню",
+    en: mobileMenuOpen ? "Close menu" : "Open menu",
+    kz: mobileMenuOpen ? "Мәзірді жабу" : "Мәзірді ашу",
+  }[language];
   const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
 
   const links = [
@@ -46,7 +53,12 @@ export function DiscoveryHeader() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="discover-header">
+    <header className="discover-header" onKeyDown={(event) => {
+      if (event.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        toggleRef.current?.focus();
+      }
+    }}>
       <div className="discover-container flex h-16 sm:h-[72px] items-center justify-between gap-3">
         {/* Brand */}
         <NavLink
@@ -60,7 +72,7 @@ export function DiscoveryHeader() {
         </NavLink>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label={t.sidebar.home}>
+        <nav className="hidden xl:flex items-center gap-1" aria-label={t.sidebar.home}>
           {links.map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
@@ -83,7 +95,7 @@ export function DiscoveryHeader() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <LanguageSwitcher />
           </div>
 
@@ -114,11 +126,13 @@ export function DiscoveryHeader() {
 
           {/* Mobile Menu Toggle */}
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuLabel}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex size-10 items-center justify-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary))] transition-colors cursor-pointer"
+            aria-controls={mobileMenuOpen ? menuId : undefined}
+            className="xl:hidden inline-flex size-11 items-center justify-center rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary))] transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -128,8 +142,9 @@ export function DiscoveryHeader() {
       {/* Mobile / Tablet Dropdown Navigation */}
       {mobileMenuOpen && (
         <div
+          id={menuId}
           ref={mobileMenuRef}
-          className="lg:hidden border-t border-[hsl(var(--border))] bg-[hsl(var(--background))] px-4 py-3 space-y-2 shadow-lg"
+          className="xl:hidden border-t border-[hsl(var(--border))] bg-[hsl(var(--background))] px-4 py-3 space-y-2 shadow-lg"
         >
           <nav className="grid grid-cols-2 gap-1.5" aria-label={t.sidebar.home}>
             {links.map(({ to, icon: Icon, label }) => (

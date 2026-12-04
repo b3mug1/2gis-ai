@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Clock3, Loader2, Search, Sparkles, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Clock3, Loader2, Search, X } from "lucide-react";
 import { animateOverlayEnter } from "@/lib/motion";
 import { cn } from "@/utils/cn";
 
@@ -12,6 +12,7 @@ interface PlaceSearchBarProps {
   suggestions: string[];
   isSuggestLoading: boolean;
   suggestLoadingLabel: string;
+  clearLabel: string;
   quickPrompts: { text: string; isHistory?: boolean }[];
 }
 
@@ -24,14 +25,17 @@ export function PlaceSearchBar({
   suggestions,
   isSuggestLoading,
   suggestLoadingLabel,
+  clearLabel,
   quickPrompts,
 }: PlaceSearchBarProps) {
   const [focused, setFocused] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
+  const suggestionsId = useId();
+  const [highlighted, setHighlighted] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const showDropdown = focused && (suggestions.length > 0 || isSuggestLoading);
+  const activeIndex = highlighted === null ? -1 : suggestions.indexOf(highlighted);
 
   useEffect(() => {
     if (showDropdown && dropdownRef.current) {
@@ -42,11 +46,11 @@ export function PlaceSearchBar({
   return (
     <div className="w-full max-w-3xl space-y-3.5">
       <div
-        ref={wrapperRef}
-        className="relative z-30"
+        className="relative"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setFocused(false);
+            setHighlighted(null);
           }
         }}
       >
@@ -54,13 +58,15 @@ export function PlaceSearchBar({
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
-            if (value.trim()) {
+            const query = showDropdown && activeIndex >= 0 ? suggestions[activeIndex] : value.trim();
+            if (query) {
               setFocused(false);
-              onSubmit(value.trim());
+              setHighlighted(null);
+              onSubmit(query);
             }
           }}
           className={cn(
-            "flex items-center gap-2 sm:gap-3 min-h-[58px] sm:min-h-[64px] pl-4 sm:pl-5 pr-2 py-2 rounded-full border bg-[hsl(var(--card))] transition-all duration-200",
+            "flex min-h-16 items-center gap-2 rounded-2xl border bg-[hsl(var(--card))] py-2 pl-3 pr-2 transition-[border-color,box-shadow] duration-200 sm:gap-3 sm:pl-5",
             focused
               ? "border-[hsl(var(--primary))] shadow-[0_8px_28px_rgba(0,0,0,0.10),0_0_0_3px_hsl(var(--primary)/0.14)]"
               : "border-[hsl(var(--border))] shadow-[0_3px_14px_rgba(0,0,0,0.06)] hover:shadow-[0_6px_20px_rgba(0,0,0,0.09)]"
@@ -78,18 +84,35 @@ export function PlaceSearchBar({
           <input
             ref={inputRef}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => {
+              setHighlighted(null);
+              setFocused(true);
+              onChange(e.target.value);
+            }}
             onFocus={() => setFocused(true)}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 setFocused(false);
-                inputRef.current?.blur();
+                setHighlighted(null);
+              }
+              if ((e.key === "ArrowDown" || e.key === "ArrowUp") && suggestions.length && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                setFocused(true);
+                const next = e.key === "ArrowDown"
+                  ? (activeIndex + 1) % suggestions.length
+                  : (activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1);
+                setHighlighted(suggestions[next]);
               }
             }}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={showDropdown}
+            aria-controls={showDropdown ? suggestionsId : undefined}
+            aria-activedescendant={showDropdown && activeIndex >= 0 ? `${suggestionsId}-${activeIndex}` : undefined}
             aria-label={actionLabel}
             placeholder={placeholder}
             enterKeyHint="search"
-            className="flex-1 min-w-0 min-h-[42px] bg-transparent text-sm sm:text-base text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:outline-none"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:outline-none"
           />
 
           {value.length > 0 && (
@@ -97,10 +120,11 @@ export function PlaceSearchBar({
               type="button"
               onClick={() => {
                 onChange("");
+                setHighlighted(null);
                 inputRef.current?.focus();
               }}
-              aria-label="Очистить"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-colors cursor-pointer"
+              aria-label={clearLabel}
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-colors cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -108,10 +132,10 @@ export function PlaceSearchBar({
 
           <button
             type="submit"
+            aria-label={actionLabel}
             disabled={!value.trim()}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[48px] px-4 sm:px-5 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-xs sm:text-sm font-semibold whitespace-nowrap shadow-xs hover:bg-[hsl(var(--primary)/0.92)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+            className="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[hsl(var(--primary))] px-4 text-sm font-semibold text-[hsl(var(--primary-foreground))] transition-colors hover:bg-[hsl(var(--primary)/0.92)] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Sparkles size={15} aria-hidden="true" className="hidden sm:block" />
             <span className="hidden sm:inline">{actionLabel}</span>
             <ArrowRight size={17} aria-hidden="true" className="sm:hidden" />
           </button>
@@ -132,23 +156,28 @@ export function PlaceSearchBar({
               </div>
             )}
 
-            {suggestions.map((item) => (
-              <button
+            <div id={suggestionsId} role="listbox" aria-label={actionLabel} aria-busy={isSuggestLoading}>
+            {suggestions.map((item, index) => (
+              <div
                 key={item}
-                type="button"
+                id={`${suggestionsId}-${index}`}
+                role="option"
+                aria-selected={index === activeIndex}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setFocused(false);
+                  setHighlighted(null);
                   onSubmit(item);
                 }}
-                className="flex w-full items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-left text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary))] transition-colors cursor-pointer"
+                className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--secondary))] aria-selected:bg-[hsl(var(--secondary))]"
               >
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))]">
                   <Search size={14} aria-hidden="true" />
                 </span>
                 <span className="truncate">{item}</span>
-              </button>
+              </div>
             ))}
+            </div>
           </div>
         )}
       </div>
@@ -160,7 +189,7 @@ export function PlaceSearchBar({
               key={`${prompt.text}-${index}`}
               type="button"
               onClick={() => onSubmit(prompt.text)}
-              className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-xs font-medium text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--primary)/0.4)] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary)/0.7)] transition-all cursor-pointer"
+              className="inline-flex min-h-10 min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-1 text-xs font-medium text-[hsl(var(--muted-foreground))] transition-colors hover:border-[hsl(var(--primary)/0.4)] hover:text-[hsl(var(--foreground))]"
             >
               {prompt.isHistory ? (
                 <Clock3 size={12} aria-hidden="true" className="shrink-0 text-[hsl(var(--primary))]" />
