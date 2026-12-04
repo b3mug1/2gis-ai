@@ -18,8 +18,8 @@ const ThemeContext = createContext<ThemeContextType>({
   setLowLight: () => {},
 });
 
-const THEME_STORAGE_KEY = "cg_theme";
-const LOW_LIGHT_STORAGE_KEY = "cg_low_light";
+const THEME_STORAGE_KEY = "cg_theme_v2";
+const LOW_LIGHT_STORAGE_KEY = "cg_low_light_v2";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
