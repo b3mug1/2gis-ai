@@ -11,7 +11,7 @@ export interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: "system",
+  theme: "light",
   resolvedTheme: "light",
   lowLight: false,
   setTheme: () => {},
@@ -23,8 +23,9 @@ const LOW_LIGHT_STORAGE_KEY = "cg_low_light";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "system";
-    return (localStorage.getItem(THEME_STORAGE_KEY) as Theme) || "system";
+    if (typeof window === "undefined") return "light";
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === "dark" ? "dark" : "light";
   });
 
   const [lowLight, setLowLightState] = useState<boolean>(() => {
@@ -35,9 +36,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === "dark") return "dark";
-    if (saved === "light") return "light";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return saved === "dark" ? "dark" : "light";
   });
 
   function applyThemeToDOM(active: "light" | "dark", isLowLight: boolean) {
@@ -92,7 +91,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       active = theme;
     }
 
-    setResolvedTheme(active);
     applyThemeToDOM(active, lowLight);
 
     if (theme === "system") {
