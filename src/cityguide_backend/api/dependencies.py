@@ -64,7 +64,7 @@ def get_search_service(
     return SearchService(
         session=session,
         settings=request.app.state.settings,
-        ai_client=request.app.state.gemini_client,
+        ai_client=request.app.state.ai_client,
         place_client=request.app.state.twogis_client,
         cache_backend=request.app.state.cache,
         session_repo=SqlAlchemySearchSessionRepository(session),

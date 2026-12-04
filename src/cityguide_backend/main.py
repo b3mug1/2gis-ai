@@ -30,6 +30,7 @@ from cityguide_backend.infrastructure.db.session import (
     init_models,
 )
 from cityguide_backend.infrastructure.external.gemini import GeminiAIClient
+from cityguide_backend.infrastructure.external.tokenharbor import TokenHarborAIClient
 from cityguide_backend.infrastructure.external.twogis import TwoGISClientHTTP
 from cityguide_backend.infrastructure.repositories import SqlAlchemyUserRepository
 
@@ -48,7 +49,11 @@ async def lifespan(app: FastAPI):
     app.state.session_factory = create_session_factory(app.state.engine)
     app.state.http_client = httpx.AsyncClient(headers={"User-Agent": settings.app_name})
     app.state.cache = RedisCache.from_url(settings.redis_url)
-    app.state.gemini_client = GeminiAIClient(settings)
+    app.state.ai_client = (
+        TokenHarborAIClient(settings, app.state.http_client)
+        if settings.tokenharbor_api_key
+        else GeminiAIClient(settings)
+    )
     app.state.twogis_client = TwoGISClientHTTP(app.state.http_client, settings)
     app.state.background_jobs = BackgroundJobRunner(app.state.session_factory, app.state.cache)
     if settings.app_env in {"local", "test"}:

@@ -341,7 +341,7 @@ export function AdminPage() {
               name: "QalaMap Search Engine",
               desc: "Нейросетевая модель поиска и рекомендаций",
               icon: Cpu,
-              ok: services?.gemini_ai === "operational",
+              ok: services?.ai_provider === "operational",
               okText: "Operational",
               failText: "Misconfigured",
             },

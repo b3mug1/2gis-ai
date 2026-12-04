@@ -20,6 +20,7 @@ docker compose up --build
 Register `https://maps.b3mug1.dev/callback/google` as an authorized redirect URI for the Google OAuth client used by the API. Set the Authorization callback URL for the GitHub OAuth app to `https://maps.b3mug1.dev/callback/github`. The frontend builds these URLs from its origin. Verify the provider settings when the production domain changes.
 
 - Keep secrets in a secret manager, not in `.env`.
+- Set `TOKENHARBOR_API_KEY` on the API server to use DeepSeek V4.1 Flash through TokenHarbor. The deployment archive excludes provider keys.
 - Run Alembic migrations before deploying the API.
 - Put the service behind a reverse proxy with TLS termination.
 - Rotate JWT and API keys periodically.

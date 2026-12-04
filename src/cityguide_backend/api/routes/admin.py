@@ -85,9 +85,9 @@ async def get_admin_summary(
     except Exception:
         redis_ok = False
 
-    # 3. Gemini Key Check
+    # 3. AI provider configuration
     settings = request.app.state.settings
-    gemini_ok = bool(settings.gemini_api_key)
+    ai_ok = settings.ai_is_configured
 
     # 4. 2GIS Key Check
     twogis_ok = bool(settings.twogis_api_key)
@@ -111,7 +111,8 @@ async def get_admin_summary(
         "services": {
             "database": "operational" if db_ok else "down",
             "redis_cache": "operational" if redis_ok else "down",
-            "gemini_ai": "operational" if gemini_ok else "misconfigured",
+            "ai_provider": "operational" if ai_ok else "misconfigured",
+            "gemini_ai": "operational" if ai_ok else "misconfigured",
             "twogis_api": "operational" if twogis_ok else "misconfigured",
         },
     }
@@ -294,31 +295,33 @@ async def run_system_diagnostics(
             }
         )
 
-    # Test 5: Google Gemini LLM Client Configuration
+    # Test 5: AI provider configuration
     t0 = time.perf_counter()
     try:
-        key = request.app.state.settings.gemini_api_key
-        model_name = request.app.state.settings.gemini_model
+        settings = request.app.state.settings
+        key = settings.ai_is_configured
+        provider_name = settings.active_ai_provider
+        model_name = settings.active_ai_model
         ms = round((time.perf_counter() - t0) * 1000, 2)
         test_results.append(
             {
                 "id": 5,
-                "name": "Google Gemini AI API Key & Model Config",
+                "name": f"AI provider configuration ({provider_name})",
                 "category": "AI Engine",
                 "status": "passed" if key else "failed",
                 "latency_ms": ms,
-                "details": f"Model '{model_name}' configured and API key present.",
+                "details": f"Model '{model_name}' configured and provider key present.",
             }
         )
     except Exception as exc:
         test_results.append(
             {
                 "id": 5,
-                "name": "Google Gemini AI API Key & Model Config",
+                "name": "AI provider configuration",
                 "category": "AI Engine",
                 "status": "failed",
                 "latency_ms": 0,
-                "details": f"Gemini Error: {exc}",
+                "details": f"AI provider configuration error: {exc}",
             }
         )
 

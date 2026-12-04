@@ -200,7 +200,7 @@ class SearchService:
             await self._ai_usage_repo.create(
                 user_id=user_id,
                 operation="search",
-                model=self._settings.gemini_model,
+                model=self._settings.active_ai_model,
                 prompt_tokens=0,
                 completion_tokens=0,
                 metadata={"query": request.query},

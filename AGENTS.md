@@ -25,7 +25,7 @@ This is a full-stack monorepo.
 - `src/cityguide_backend/application/schemas.py` — Pydantic API schemas.
 - `src/cityguide_backend/domain/` — entities and repository/service ports.
 - `src/cityguide_backend/infrastructure/repositories.py` and `infrastructure/db/` — SQLAlchemy persistence.
-- `src/cityguide_backend/infrastructure/external/` — Gemini and 2GIS clients.
+- `src/cityguide_backend/infrastructure/external/` — TokenHarbor/Gemini AI adapters and the 2GIS client.
 - `src/cityguide_backend/core/config.py` — Pydantic settings. Environment variables override defaults.
 - `alembic/` — database schema migrations. Every schema change needs a migration.
 
@@ -72,6 +72,7 @@ The repository root README contains some legacy framework wording. Verify stack 
 - `.env.example` files may document variable names and safe placeholders only.
 - Treat every `VITE_*` variable as public: Vite embeds it in client assets. Never put a private backend secret in a `VITE_*` variable. Browser-required map keys must be restricted at the provider to the intended origins and APIs.
 - Preserve the current server-side handling of Gemini, 2GIS catalog, database, Redis, JWT, and OAuth secrets.
+- TokenHarbor is the preferred AI provider when `TOKENHARBOR_API_KEY` is set. Its current default model is `deepseek-v4.1-flash:free`; keep the key server-side and let the existing environment-based configuration choose the provider.
 
 ### Authentication
 

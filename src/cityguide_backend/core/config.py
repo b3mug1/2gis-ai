@@ -30,6 +30,22 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field("", alias="GEMINI_API_KEY")
     gemini_model: str = Field("gemini-1.5-flash", alias="GEMINI_MODEL")
 
+    tokenharbor_api_key: str = Field("", alias="TOKENHARBOR_API_KEY")
+    tokenharbor_base_url: str = Field("https://tokenharbor.ai/v1", alias="TOKENHARBOR_BASE_URL")
+    tokenharbor_model: str = Field("deepseek-v4.1-flash:free", alias="TOKENHARBOR_MODEL")
+
+    @property
+    def active_ai_provider(self) -> str:
+        return "tokenharbor" if self.tokenharbor_api_key else "gemini"
+
+    @property
+    def active_ai_model(self) -> str:
+        return self.tokenharbor_model if self.tokenharbor_api_key else self.gemini_model
+
+    @property
+    def ai_is_configured(self) -> bool:
+        return bool(self.tokenharbor_api_key or self.gemini_api_key)
+
     twogis_api_key: str = Field("", alias="TWOGIS_API_KEY")
     twogis_base_url: str = "https://catalog.api.2gis.com"
     twogis_timeout_seconds: float = 10.0

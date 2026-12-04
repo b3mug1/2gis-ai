@@ -2,23 +2,23 @@
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Redis](https://img.shields.io/badge/Redis-7-FF4438?logo=redis&logoColor=white)](https://redis.io)
-[![Gemini AI](https://img.shields.io/badge/Google_Gemini-AI_LLM-4285F4?logo=google&logoColor=white)](https://ai.google.dev)
+[![TokenHarbor](https://img.shields.io/badge/TokenHarbor-DeepSeek-3151F4)](https://tokenharbor.ai/docs)
 [![Docker](https://img.shields.io/badge/Docker_ready-2496ED?logo=docker&logoColor=white)](./docker-compose.yml)
 
-QalaMap is an AI-powered local discovery service for Astana. It understands natural language queries, extracts structured search intent via Gemini AI, queries the 2GIS catalog API, scores and ranks places, and returns recommendations with review summaries.
+QalaMap is an AI-powered local discovery service for Astana. It understands natural-language queries, uses DeepSeek V4.1 Flash through TokenHarbor for intent extraction and recommendations, queries the 2GIS catalog API, and summarizes real place data. Gemini remains a server-side fallback when no TokenHarbor key is configured.
 
 ## Architecture
 
 The project is a full-stack monorepo with two main components:
 
-- **Backend** (`src/cityguide_backend`) — Python 3.13 / FastAPI async REST API with PostgreSQL, Redis caching, JWT authentication, and Gemini AI integration for intent extraction and review summarization.
-- **Frontend** (`2gis-frontend`) — Next.js 16 / TypeScript application with a chat-based search interface and an embedded 2GIS interactive map.
+- **Backend** (`src/cityguide_backend`) — Python 3.13 / FastAPI async REST API with PostgreSQL, Redis caching, JWT authentication, TokenHarbor DeepSeek integration, and Gemini fallback.
+- **Frontend** (`2gis-frontend`) — React 19 / TypeScript SPA built with Vite 8, React Router, Tailwind CSS 4, and an embedded 2GIS interactive map.
 
-The entire stack runs locally via Docker Compose with Gemini API integration.
+The entire stack runs locally via Docker Compose with TokenHarbor AI and 2GIS integration.
 
 ## Tech Stack
 
@@ -33,7 +33,7 @@ The entire stack runs locally via Docker Compose with Gemini API integration.
 | Database | PostgreSQL 16 |
 | Cache | Redis 7 |
 | Auth | JWT (access + refresh tokens) |
-| AI / LLM | Gemini AI (`google-genai`) |
+| AI / LLM | DeepSeek V4.1 Flash via TokenHarbor (Gemini fallback) |
 | Places API | 2GIS Catalog API |
 | HTTP client | httpx (async) |
 | Package manager | uv |
@@ -42,10 +42,10 @@ The entire stack runs locally via Docker Compose with Gemini API integration.
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 16 (App Router) |
+| Framework | React 19 + Vite 8 |
 | Language | TypeScript 5 |
 | Styling | Tailwind CSS |
-| Animations | Framer Motion |
+| Animations | Anime.js + Framer Motion |
 | State / Data | TanStack Query |
 | Maps | 2GIS Maps JS API |
 | HTTP client | Axios |
@@ -60,11 +60,11 @@ The entire stack runs locally via Docker Compose with Gemini API integration.
    cp .env.example .env
    ```
 
-2. Set your 2GIS API key and Gemini API key in `.env`:
+2. Set your 2GIS and TokenHarbor API keys in `.env`:
 
    ```
    TWOGIS_API_KEY=your_twogis_key
-   GEMINI_API_KEY=your_gemini_key
+   TOKENHARBOR_API_KEY=your_tokenharbor_key
    ```
 
 3. Start the full stack:
@@ -85,8 +85,11 @@ The backend API is available at [http://localhost:8001](http://localhost:8001).
 | `REDIS_URL` | Redis connection string | `redis://redis:6379/0` |
 | `JWT_SECRET_KEY` | Secret key for signing JWT tokens | — |
 | `TWOGIS_API_KEY` | 2GIS Catalog API key | — |
-| `GEMINI_API_KEY` | Google Gemini API Key | — |
-| `GEMINI_MODEL` | Gemini AI model name | `gemini-flash-lite-latest` |
+| `TOKENHARBOR_API_KEY` | TokenHarbor server-side API key | — |
+| `TOKENHARBOR_BASE_URL` | TokenHarbor OpenAI-compatible API | `https://tokenharbor.ai/v1` |
+| `TOKENHARBOR_MODEL` | TokenHarbor model ID | `deepseek-v4.1-flash:free` |
+| `GEMINI_API_KEY` | Optional Gemini fallback key | — |
+| `GEMINI_MODEL` | Gemini fallback model | `gemini-1.5-flash` |
 | `FRONTEND_ORIGINS` | Allowed CORS origins for the frontend | `http://localhost:7000` |
 
 ## API Endpoints
