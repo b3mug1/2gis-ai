@@ -49,7 +49,7 @@ export function HomePage() {
 
   const popular = useQuery({
     queryKey: ["discovery", "popular"],
-    queryFn: () => discoverService.getPopular(16),
+    queryFn: () => discoverService.getPopular(12),
     staleTime: 5 * 60_000,
   });
 
@@ -71,9 +71,9 @@ export function HomePage() {
   }
 
   const activeCategory = CATEGORIES.find((c) => c.id === activeId) ?? CATEGORIES[0];
-  const allPlaces = (popular.data ?? []).filter(
-    (place) => place.place_id && !place.place_id.startsWith("fb_")
-  );
+  const rawPlaces = (popular.data ?? []).filter((place) => Boolean(place.place_id));
+  const livePlaces = rawPlaces.filter((place) => !place.place_id.startsWith("fb_"));
+  const allPlaces = livePlaces.length > 0 ? livePlaces : rawPlaces;
 
   const matchesCategory = (place: PlaceRecommendation, pattern: RegExp) =>
     place.categories.some((cat) => pattern.test(cat)) ||
