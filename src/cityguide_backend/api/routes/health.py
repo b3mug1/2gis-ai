@@ -25,7 +25,6 @@ async def health(request: Request) -> HealthResponse:
         "2gis": "configured" if request.app.state.settings.twogis_api_key else "missing_api_key",
         "ai": "configured" if request.app.state.settings.ai_is_configured else "missing_api_key",
         "ai_provider": request.app.state.settings.active_ai_provider,
-        "gemini": "configured" if request.app.state.settings.gemini_api_key else "missing_api_key",
         "tokenharbor": (
             "configured" if request.app.state.settings.tokenharbor_api_key else "missing_api_key"
         ),

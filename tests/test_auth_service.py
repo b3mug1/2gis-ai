@@ -18,7 +18,6 @@ async def test_register_login_refresh_logout_flow() -> None:
         database_url="sqlite+aiosqlite:///:memory:",
         redis_url="redis://localhost:6379/0",
         jwt_secret_key="secret",
-        gemini_api_key="",
         twogis_api_key="",
     )
     service = AuthService(

@@ -112,7 +112,6 @@ async def get_admin_summary(
             "database": "operational" if db_ok else "down",
             "redis_cache": "operational" if redis_ok else "down",
             "ai_provider": "operational" if ai_ok else "misconfigured",
-            "gemini_ai": "operational" if ai_ok else "misconfigured",
             "twogis_api": "operational" if twogis_ok else "misconfigured",
         },
     }
@@ -295,7 +294,7 @@ async def run_system_diagnostics(
             }
         )
 
-    # Test 5: AI provider configuration
+    # Test 5: TokenHarbor configuration
     t0 = time.perf_counter()
     try:
         settings = request.app.state.settings
@@ -306,7 +305,7 @@ async def run_system_diagnostics(
         test_results.append(
             {
                 "id": 5,
-                "name": f"AI provider configuration ({provider_name})",
+                "name": f"TokenHarbor AI ({provider_name})",
                 "category": "AI Engine",
                 "status": "passed" if key else "failed",
                 "latency_ms": ms,
@@ -321,7 +320,7 @@ async def run_system_diagnostics(
                 "category": "AI Engine",
                 "status": "failed",
                 "latency_ms": 0,
-                "details": f"AI provider configuration error: {exc}",
+                "details": f"TokenHarbor configuration error: {exc}",
             }
         )
 

@@ -22,7 +22,6 @@ export interface AdminSummaryResponse {
     database: string;
     redis_cache: string;
     ai_provider: string;
-    gemini_ai: string;
     twogis_api: string;
   };
 }

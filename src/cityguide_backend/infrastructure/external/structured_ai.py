@@ -1,13 +1,10 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
-from google import genai
-from google.genai import types
-
 from cityguide_backend.core.config import Settings
-from cityguide_backend.core.exceptions import ExternalServiceError, ValidationAppError
 from cityguide_backend.domain.entities import (
     Coordinates,
     PlaceCandidate,
@@ -18,10 +15,9 @@ from cityguide_backend.domain.entities import (
 )
 
 
-class GeminiAIClient:
+class StructuredAIClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._client = genai.Client(api_key=settings.gemini_api_key)
 
     async def compare_places(
         self,
@@ -102,7 +98,7 @@ class GeminiAIClient:
                 key_differences=[str(x) for x in data.get("key_differences", []) if x],
             )
         except Exception:
-            # Fallback mock comparison if Gemini call fails
+            # Keep a limited comparison available when model output is unavailable.
             comp_items = [
                 PlaceComparisonItem(
                     place_id=p.place_id,
@@ -260,37 +256,9 @@ class GeminiAIClient:
         )
 
     async def _generate_json(self, prompt: str, *, operation: str) -> dict[str, Any]:
-        try:
-            response = await self._client.aio.models.generate_content(
-                model=self._settings.gemini_model,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    temperature=0.1,
-                    max_output_tokens=2048,
-                ),
-            )
-            raw_text = (response.text or "").strip()
-        except Exception as exc:
-            raise ExternalServiceError(f"Gemini {operation} request failed: {exc}") from exc
-
-        if not raw_text:
-            raise ExternalServiceError("Gemini returned an empty response")
-
-        try:
-            return json.loads(raw_text)
-        except json.JSONDecodeError:
-            pass
-
-        repaired = self._repair_json(raw_text)
-        if repaired is not None:
-            return repaired
-
-        raise ValidationAppError(f"Gemini returned invalid JSON: {raw_text[:200]}")
+        raise NotImplementedError(f"{type(self).__name__} must implement JSON generation")
 
     def _repair_json(self, raw_text: str) -> dict[str, Any] | None:
-        import re
-
         match = re.search(r"\{.*\}", raw_text, re.DOTALL)
         candidate = match.group() if match else raw_text
 

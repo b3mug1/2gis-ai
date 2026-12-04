@@ -81,7 +81,7 @@ class FakeSearchService:
                 "laptop_friendly": False,
                 "romantic": False,
             },
-            "source": "2gis+gemini",
+            "source": "2gis+ai",
             "generated_at": "2026-08-04T00:00:00+00:00",
         }
 

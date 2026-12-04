@@ -56,7 +56,7 @@ async def test_search_history_repository_serializes_payloads() -> None:
         ),
         alternatives=[],
         intent=intent,
-        source="2gis+gemini",
+        source="2gis+ai",
         generated_at=datetime.now(UTC),
     )
 

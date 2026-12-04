@@ -17,6 +17,8 @@ docker compose up --build
 
 ## Production notes
 
+Set `TOKENHARBOR_API_KEY` on the API server for DeepSeek V4.1 Flash through TokenHarbor. The API requires this key at startup, and the deployment archive excludes provider keys.
+
 Register `https://maps.b3mug1.dev/callback/google` as an authorized redirect URI for the Google OAuth client used by the API. Set the Authorization callback URL for the GitHub OAuth app to `https://maps.b3mug1.dev/callback/github`. The frontend builds these URLs from its origin. Verify the provider settings when the production domain changes.
 
 - Keep secrets in a secret manager, not in `.env`.

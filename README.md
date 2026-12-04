@@ -9,13 +9,13 @@
 [![TokenHarbor](https://img.shields.io/badge/TokenHarbor-DeepSeek-3151F4)](https://tokenharbor.ai/docs)
 [![Docker](https://img.shields.io/badge/Docker_ready-2496ED?logo=docker&logoColor=white)](./docker-compose.yml)
 
-QalaMap is an AI-powered local discovery service for Astana. It understands natural-language queries, uses DeepSeek V4.1 Flash through TokenHarbor for intent extraction and recommendations, queries the 2GIS catalog API, and summarizes real place data. Gemini remains a server-side fallback when no TokenHarbor key is configured.
+QalaMap is an AI-powered local discovery service for Astana. It understands natural-language queries, uses DeepSeek V4.1 Flash through TokenHarbor for intent extraction and recommendations, queries the 2GIS catalog API, and summarizes real place data.
 
 ## Architecture
 
 The project is a full-stack monorepo with two main components:
 
-- **Backend** (`src/cityguide_backend`) — Python 3.13 / FastAPI async REST API with PostgreSQL, Redis caching, JWT authentication, TokenHarbor DeepSeek integration, and Gemini fallback.
+- **Backend** (`src/cityguide_backend`) — Python 3.13 / FastAPI async REST API with PostgreSQL, Redis caching, JWT authentication, and TokenHarbor DeepSeek integration.
 - **Frontend** (`2gis-frontend`) — React 19 / TypeScript SPA built with Vite 8, React Router, Tailwind CSS 4, and an embedded 2GIS interactive map.
 
 The entire stack runs locally via Docker Compose with TokenHarbor AI and 2GIS integration.
@@ -33,7 +33,7 @@ The entire stack runs locally via Docker Compose with TokenHarbor AI and 2GIS in
 | Database | PostgreSQL 16 |
 | Cache | Redis 7 |
 | Auth | JWT (access + refresh tokens) |
-| AI / LLM | DeepSeek V4.1 Flash via TokenHarbor (Gemini fallback) |
+| AI / LLM | DeepSeek V4.1 Flash via TokenHarbor |
 | Places API | 2GIS Catalog API |
 | HTTP client | httpx (async) |
 | Package manager | uv |
@@ -88,8 +88,6 @@ The backend API is available at [http://localhost:8001](http://localhost:8001).
 | `TOKENHARBOR_API_KEY` | TokenHarbor server-side API key | — |
 | `TOKENHARBOR_BASE_URL` | TokenHarbor OpenAI-compatible API | `https://tokenharbor.ai/v1` |
 | `TOKENHARBOR_MODEL` | TokenHarbor model ID | `deepseek-v4.1-flash:free` |
-| `GEMINI_API_KEY` | Optional Gemini fallback key | — |
-| `GEMINI_MODEL` | Gemini fallback model | `gemini-1.5-flash` |
 | `FRONTEND_ORIGINS` | Allowed CORS origins for the frontend | `http://localhost:7000` |
 
 ## API Endpoints

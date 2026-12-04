@@ -7,14 +7,14 @@ import httpx
 
 from cityguide_backend.core.config import Settings
 from cityguide_backend.core.exceptions import ExternalServiceError, ValidationAppError
-from cityguide_backend.infrastructure.external.gemini import GeminiAIClient
+from cityguide_backend.infrastructure.external.structured_ai import StructuredAIClient
 
 
-class TokenHarborAIClient(GeminiAIClient):
+class TokenHarborAIClient(StructuredAIClient):
     """Use TokenHarbor's OpenAI-compatible chat endpoint with QalaMap prompts."""
 
     def __init__(self, settings: Settings, http_client: httpx.AsyncClient) -> None:
-        self._settings = settings
+        super().__init__(settings)
         self._http_client = http_client
 
     async def _generate_json(self, prompt: str, *, operation: str) -> dict[str, Any]:
