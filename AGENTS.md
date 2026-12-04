@@ -125,7 +125,8 @@ If the local `.venv` points to a missing Python executable, do not blindly repla
 
 - Pushes to `master` are production releases: after CI passes, `.github/workflows/ci.yml` automatically archives and deploys that exact commit to AWS, rebuilds the API/frontend Compose services, and checks the public health endpoint and logo asset.
 - Pull requests run CI only; they do not deploy.
-- Treat any push to `master` as production deployment. Do not commit/push to `master`, manually deploy, modify GitHub secrets/variables, or change EC2 deployment access unless the user explicitly authorizes that action.
+- Deploy completed project changes to AWS EC2 by default, unless the user requests a local change or a different branch. Commit the intended changes, push to `master`, and monitor the existing deployment workflow through completion.
+- Ask for explicit authorization before changing GitHub secrets or variables, changing EC2 deployment access, or performing a manual production deployment outside the normal workflow.
 - The workflow requires the repository Actions secret `QALAMAP_DEPLOY_KEY` and variable `QALAMAP_DEPLOY_KNOWN_HOST`. Never print or expose the secret value.
 - The EC2 key is restricted to the root-owned `/usr/local/sbin/qalamap-deploy` receiver. It accepts a Git archive over stdin, rejects unsafe paths and environment files, and invokes the deploy command from the checked-out release.
 - The deployment archive must not contain `.env`, `.env.local`, credentials, `.git`, local virtual environments, or build caches. Preserve the server's `.env`, PostgreSQL/Redis volumes, and Caddy data.
