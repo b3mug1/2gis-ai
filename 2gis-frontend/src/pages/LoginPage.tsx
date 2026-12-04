@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { authService } from "@/services/authService";
 import { ArrowRight, Lock, Mail } from "lucide-react";
-import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,12 +83,7 @@ export function LoginPage() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className="relative z-10 w-full max-w-[420px] rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 sm:p-9"
-    >
+    <div className="discover-auth-card">
       <div className="mb-7 text-center">
         <Link
           to="/"
@@ -197,6 +191,6 @@ export function LoginPage() {
           {t.login.createAccount}
         </Link>
       </div>
-    </motion.div>
+    </div>
   );
 }

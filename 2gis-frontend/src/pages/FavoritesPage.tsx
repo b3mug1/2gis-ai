@@ -142,7 +142,7 @@ export function FavoritesPage() {
           description={searchQuery ? t.history.noMatchSub : t.favorites.emptySub}
         />
       ) : (
-        <div className="divide-y divide-[hsl(var(--border))] border-y border-[hsl(var(--border))]">
+        <div className="discover-saved-grid">
           {filtered.map((fav) => {
             const payload = fav.payload as {
               rating?: number;
@@ -157,17 +157,17 @@ export function FavoritesPage() {
             return (
               <div
                 key={fav.id}
-                className="group flex gap-3 py-4 transition-colors hover:bg-[hsl(var(--secondary)/0.28)] sm:gap-5"
+                className="discover-saved group"
               >
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))] sm:h-16 sm:w-16">
-                  {payload.photos?.[0] ? (
-                    <img src={payload.photos[0]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <div className="discover-saved-photo">
+                  {sanitizeExternalUrl(payload.photos?.[0]) ? (
+                    <img src={sanitizeExternalUrl(payload.photos?.[0])} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
                     <MapPin className="h-5 w-5" />
                   )}
                 </div>
 
-                <div className="min-w-0 flex-1">
+                <div className="discover-saved-body min-w-0 flex-1">
                   <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
                     <h3 className="min-w-0 text-sm font-semibold text-[hsl(var(--foreground))] transition-colors group-hover:text-[hsl(var(--primary))]">
                       {fav.place_name}
@@ -196,13 +196,13 @@ export function FavoritesPage() {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-end justify-between gap-2">
+                <div className="discover-saved-actions">
                   <button
                     onClick={() => removeFav.mutate(fav.id)}
                     type="button"
                     aria-label={t.placeCard.favRemoved}
                     title={t.placeCard.favRemoved}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))] cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--destructive)/0.1)] hover:text-[hsl(var(--destructive))] cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

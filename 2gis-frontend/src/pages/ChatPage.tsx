@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bookmark, History, Map as MapIcon, RotateCcw, SlidersHorizontal, Sparkles, Trophy, UserRound, X } from "lucide-react";
+import { Map as MapIcon, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/context/LanguageContext";
 import { ChatWindow } from "@/components/chat/ChatWindow";
@@ -10,9 +10,7 @@ import { ChatInput } from "@/components/chat/ChatInput";
 import { FilterPanel, SearchFilters } from "@/components/chat/FilterPanel";
 import { MapView } from "@/components/map/MapView";
 import { PlaceComparisonModal } from "@/components/compare/PlaceComparisonModal";
-import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
-import { BrandMark } from "@/components/shared/BrandMark";
-import { useAuth } from "@/features/auth/AuthContext";
+import { DiscoveryHeader } from "@/components/layout/DiscoveryHeader";
 import { searchService } from "@/services/searchService";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +45,6 @@ export function ChatPage() {
   const searchControllerRef = useRef<AbortController | null>(null);
   const searchRequestIdRef = useRef(0);
   const { language, t } = useLanguage();
-  const { user } = useAuth();
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -264,34 +261,9 @@ export function ChatPage() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
-      <header className="city-topbar z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.94)] px-4 backdrop-blur-xl sm:px-6">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="QalaMap — главная">
-          <BrandMark className="h-8 w-8 shrink-0" />
-          <span className="city-brand-text truncate text-sm font-semibold tracking-tight">QalaMap <span className="hidden font-normal text-[hsl(var(--muted-foreground))] sm:inline">Astana</span></span>
-        </Link>
-        <nav className="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Основная навигация">
-          <Link to="/history" className="city-nav-link" aria-label={t.sidebar.history} title={t.sidebar.history}>
-            <History className="h-4 w-4 sm:hidden" />
-            <span className="hidden sm:inline">{t.sidebar.history}</span>
-          </Link>
-          <Link to="/favorites" className="city-nav-link" aria-label={t.sidebar.favorites} title={t.sidebar.favorites}>
-            <Bookmark className="h-4 w-4 sm:hidden" />
-            <span className="hidden sm:inline">{t.sidebar.favorites}</span>
-          </Link>
-          <ThemeSwitcher className="ml-1 border-transparent bg-transparent" />
-          <Link to={user ? "/profile" : "/login"} className="city-icon-link ml-1" aria-label={user ? t.sidebar.profile : t.login.signIn}>
-            {user ? (
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[hsl(var(--secondary))] text-xs font-semibold text-[hsl(var(--foreground))]">
-                {user.full_name.charAt(0).toUpperCase()}
-              </span>
-            ) : (
-              <UserRound className="h-4 w-4" />
-            )}
-          </Link>
-        </nav>
-      </header>
+      <DiscoveryHeader />
 
-      <div className="flex min-h-0 flex-1">
+      <div className="discover-workspace flex min-h-0 flex-1">
       {/* Left Pane: Chat & Search Results */}
       <div
         className={cn(
@@ -503,7 +475,7 @@ export function ChatPage() {
       {/* Right Pane: Interactive 2GIS Map */}
       <div
         className={cn(
-        "min-h-0 flex-col bg-[hsl(var(--background))] lg:flex lg:flex-1",
+        "discover-map-pane min-h-0 min-w-0 flex-col bg-[hsl(var(--background))] lg:flex lg:flex-1",
           mobileView === "map" ? "flex flex-1" : "hidden"
         )}
       >

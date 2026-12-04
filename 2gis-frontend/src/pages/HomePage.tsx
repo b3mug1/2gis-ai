@@ -1,328 +1,125 @@
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowUpRight,
-  Bookmark,
-  Clock3,
-  History,
-  LoaderCircle,
-  MapPin,
-  Search,
-  Star,
-  UserRound,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, Clock3, Coffee, Compass, Heart, Landmark, MapPin, Search, Trees, Utensils, Wrench } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { DiscoveryHeader } from "@/components/layout/DiscoveryHeader";
+import { DiscoveryCard } from "@/components/search/DiscoveryCard";
 import { useHistory } from "@/hooks/useHistory";
-import { BrandMark } from "@/components/shared/BrandMark";
-import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
-import { useAuth } from "@/features/auth/AuthContext";
+import { useReveal } from "@/hooks/useReveal";
 import { useLanguage } from "@/context/LanguageContext";
 import { discoverService } from "@/services/discoverService";
 import type { PlaceRecommendation } from "@/types/api";
 
+const categories = [
+  { id: "all", icon: Compass, labels: ["Все места", "Explore", "Барлық орын"], match: /./ },
+  { id: "food", icon: Utensils, labels: ["Рестораны", "Restaurants", "Мейрамханалар"], match: /ресторан|restaurant|мейрамхана/i },
+  { id: "coffee", icon: Coffee, labels: ["Кофейни", "Coffee shops", "Кофеханалар"], match: /кофейн|coffee|кофехана/i },
+  { id: "fun", icon: Compass, labels: ["Развлечения", "Entertainment", "Ойын-сауық"], match: /развлеч|entertainment|ойын-сауық/i },
+  { id: "sights", icon: Landmark, labels: ["Достопримечательности", "Sights", "Көрікті жерлер"], match: /музе|достопримечательност|museum|landmark|мұражай|ескерткіш/i },
+  { id: "date", icon: Heart, labels: ["Для свидания", "For a date", "Кездесуге"], match: /романтич|romantic/i },
+  { id: "outdoor", icon: Trees, labels: ["На свежем воздухе", "Outdoors", "Таза ауада"], match: /парк|сквер|park|саябақ/i },
+  { id: "services", icon: Wrench, labels: ["Услуги", "Services", "Қызметтер"], match: /услуг|service|қызмет/i },
+] as const;
+
 export function HomePage() {
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [isSuggesting, setIsSuggesting] = useState(false);
-  const [popularPlaces, setPopularPlaces] = useState<PlaceRecommendation[]>([]);
+  const [debounced, setDebounced] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState<(typeof categories)[number]>(categories[0]);
+  const { language, t } = useLanguage();
+  const lang = language === "ru" ? 0 : language === "en" ? 1 : 2;
+  const pick = (ru: string, en: string, kz: string) => [ru, en, kz][lang];
   const navigate = useNavigate();
   const { data: history } = useHistory();
-  const { user } = useAuth();
-  const { t } = useLanguage();
-  const searchWrapRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLTextAreaElement>(null);
-  const suggestTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const suggestController = useRef<AbortController | null>(null);
+  const popular = useQuery({ queryKey: ["discovery", "popular"], queryFn: () => discoverService.getPopular(12), staleTime: 5 * 60_000 });
+  const suggest = useQuery({
+    queryKey: ["discovery", "suggest", debounced],
+    queryFn: ({ signal }) => discoverService.suggest(debounced, 5, signal),
+    enabled: focused && debounced.length >= 2 && debounced === query.trim(),
+    retry: false,
+  });
 
   useEffect(() => {
-    let active = true;
-    discoverService
-      .getPopular(4)
-      .then((places) => {
-        if (active) setPopularPlaces(places);
-      })
-      .catch(() => {
-        if (active) setPopularPlaces([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (suggestTimeout.current) clearTimeout(suggestTimeout.current);
-    suggestController.current?.abort();
-    suggestController.current = null;
-    if (query.trim().length < 2) {
-      setSuggestions([]);
-      setShowSuggestions(false);
-      setIsSuggesting(false);
-      return;
-    }
-
-    setIsSuggesting(true);
-    suggestTimeout.current = setTimeout(async () => {
-      const controller = new AbortController();
-      suggestController.current = controller;
-      try {
-        const results = await discoverService.suggest(query.trim(), 5, controller.signal);
-        if (!controller.signal.aborted) {
-          setSuggestions(results);
-          setShowSuggestions(results.length > 0);
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setSuggestions([]);
-          setShowSuggestions(false);
-        }
-      } finally {
-        if (!controller.signal.aborted) setIsSuggesting(false);
-      }
-    }, 220);
-
-    return () => {
-      if (suggestTimeout.current) clearTimeout(suggestTimeout.current);
-      suggestController.current?.abort();
-    };
+    const timer = window.setTimeout(() => setDebounced(query.trim()), 220);
+    return () => window.clearTimeout(timer);
   }, [query]);
 
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
-        setShowSuggestions(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
-
-  function handleSearch(nextQuery?: string) {
-    const fallbackQuery = t.home.placeholder.replace(/\.{2,}$/, "").trim();
-    const finalQuery = (nextQuery ?? query).trim() || fallbackQuery;
-    if (!finalQuery) return;
-    setShowSuggestions(false);
-    navigate(`/chat?q=${encodeURIComponent(finalQuery)}`);
+  function search(text: string) {
+    const value = text.trim();
+    if (value) navigate(`/chat?q=${encodeURIComponent(value)}`);
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    handleSearch();
-  }
-
-  function onSearchKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      handleSearch();
-    }
-  }
-
-  const recentSearches = history?.slice(0, 4) ?? [];
+  const all = (popular.data ?? []).filter((place) => place.place_id && !place.place_id.startsWith("fb_"));
+  const matches = (place: PlaceRecommendation) => place.categories.some((category) => active.match.test(category));
+  const selected = active.id === "all" ? all : all.filter(matches);
+  const featured = selected.slice(0, 4);
+  const coffee = active.id === "all" ? all.filter((p) => categories[2].match.test(p.categories.join(" ")) && !featured.includes(p)).slice(0, 4) : [];
+  const more = selected.filter((p) => !featured.includes(p) && !coffee.includes(p));
+  const page = useReveal("[data-intro]");
+  const cards = useReveal<HTMLDivElement>("[data-reveal]", `${active.id}:${popular.dataUpdatedAt}`);
+  const suggestions = focused && query.trim() === debounced ? suggest.data ?? [] : [];
+  const suggestionsRef = useReveal<HTMLDivElement>("", suggestions.length);
+  const placeholder = pick("Уютный ресторан для свидания до 15 000 ₸", "A cozy dinner spot under ₸15,000", "15 000 ₸ дейінгі жайлы мейрамхана");
+  const city = pick("Астана", "Astana", "Астана");
+  const ai = pick("Найти с ИИ", "Search with AI", "ЖИ арқылы іздеу");
+  const groups = [
+    { title: active.id === "all" ? pick("Популярное в Астане", "Popular in Astana", "Астанадағы танымал орындар") : active.labels[lang], places: featured },
+    { title: pick("Уютные кофейни", "Cozy coffee shops", "Жайлы кофеханалар"), places: coffee },
+    { title: pick("Ещё места", "More places", "Басқа орындар"), places: more },
+  ];
 
   return (
-    <div className="city-home min-h-dvh bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
-      <header className="city-topbar sticky top-0 z-30 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.9)] backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="QalaMap — главная">
-            <BrandMark className="h-8 w-8 shrink-0" />
-            <span className="city-brand-text truncate text-sm font-semibold tracking-tight">QalaMap <span className="hidden font-normal text-[hsl(var(--muted-foreground))] sm:inline">Astana</span></span>
-          </Link>
-
-          <nav className="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Основная навигация">
-            <Link to="/history" className="city-nav-link" aria-label={t.sidebar.history} title={t.sidebar.history}>
-              <History className="h-4 w-4" /><span>{t.sidebar.history}</span>
-            </Link>
-            <Link to="/favorites" className="city-nav-link" aria-label={t.sidebar.favorites} title={t.sidebar.favorites}>
-              <Bookmark className="h-4 w-4" /><span>{t.sidebar.favorites}</span>
-            </Link>
-            <ThemeSwitcher className="ml-1 border-transparent bg-transparent" />
-            <Link
-              to={user ? "/profile" : "/login"}
-              className="city-icon-link ml-1"
-              aria-label={user ? t.sidebar.profile : t.login.signIn}
-              title={user ? user.full_name : t.login.signIn}
-            >
-              {user ? (
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[hsl(var(--secondary))] text-xs font-semibold text-[hsl(var(--foreground))]">
-                  {user.full_name.charAt(0).toUpperCase()}
-                </span>
-              ) : (
-                <UserRound className="h-4 w-4" />
-              )}
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <section className="city-hero flex min-h-[min(720px,calc(100dvh-56px))] flex-col items-center justify-center py-16 text-center sm:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[760px]"
-          >
-            <p className="mb-5 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-[hsl(var(--muted-foreground))]">
-              <MapPin className="h-3.5 w-3.5 text-[hsl(var(--primary))]" />
-              ASTANA <span className="font-normal opacity-50">/</span> 2GIS
-            </p>
-            <h1 className="max-w-[700px] text-balance text-[clamp(2.35rem,6vw,4.4rem)] font-semibold leading-[1.06] tracking-[-0.055em]">
-              {t.chat.emptyTitle}
-            </h1>
-            <p className="mx-auto mt-5 max-w-[540px] text-pretty text-base leading-7 text-[hsl(var(--muted-foreground))] sm:text-lg">
-              {t.chat.emptySub}
-            </p>
-
-            <div className="relative mx-auto mt-9 max-w-[720px] text-left" ref={searchWrapRef}>
-              <form
-                onSubmit={onSubmit}
-                className="city-searchbox group rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2 transition-[border-color,box-shadow] duration-200 focus-within:border-[hsl(var(--primary)/0.55)] focus-within:ring-4 focus-within:ring-[hsl(var(--primary)/0.08)]"
-              >
-                <label htmlFor="city-search" className="sr-only">{t.chat.placeholder}</label>
-                <div className="flex items-end gap-2 sm:gap-3">
-                  <Search className="mb-3 ml-2 h-5 w-5 shrink-0 text-[hsl(var(--muted-foreground))]" aria-hidden="true" />
-                  <textarea
-                    ref={searchInputRef}
-                    id="city-search"
-                    value={query}
-                    onChange={(event) => {
-                      setQuery(event.target.value);
-                      event.currentTarget.style.height = "auto";
-                      event.currentTarget.style.height = `${Math.min(event.currentTarget.scrollHeight, 132)}px`;
-                    }}
-                    onKeyDown={onSearchKeyDown}
-                    onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                    placeholder={t.home.placeholder}
-                    rows={1}
-                    aria-autocomplete="list"
-                    aria-expanded={showSuggestions}
-                    aria-controls="city-search-suggestions"
-                    className="min-h-11 max-h-32 min-w-0 flex-1 resize-y bg-transparent px-1 py-2.5 text-[15px] leading-6 text-[hsl(var(--foreground))] outline-none placeholder:text-[hsl(var(--muted-foreground)/0.8)]"
-                  />
-                  <button type="submit" className="city-search-submit" aria-label={t.home.searchBtn}>
-                    <span className="hidden sm:inline">{t.home.searchBtn}</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </button>
-                </div>
-                <div className="mt-1 flex items-center justify-between border-t border-[hsl(var(--border)/0.7)] px-2 pt-2 text-[11px] text-[hsl(var(--muted-foreground))]">
-                  <span>{t.chat.enterHelp}</span>
-                  <span className="hidden sm:inline">{t.home.ribbon2GIS}</span>
-                </div>
-              </form>
-
-              <AnimatePresence>
-                {showSuggestions && suggestions.length > 0 && (
-                  <motion.div
-                    id="city-search-suggestions"
-                    role="listbox"
-                    initial={{ opacity: 0, y: -5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-xl"
-                  >
-                    {suggestions.map((item, index) => (
-                      <button
-                        key={`${item}-${index}`}
-                        type="button"
-                        role="option"
-                        aria-selected="false"
-                        onClick={() => {
-                          setQuery(item);
-                          handleSearch(item);
-                        }}
-                        className="flex min-h-11 w-full items-center gap-3 border-b border-[hsl(var(--border)/0.7)] px-4 text-left text-sm transition-colors last:border-0 hover:bg-[hsl(var(--secondary))]"
-                      >
-                        <Search className="h-4 w-4 shrink-0 text-[hsl(var(--muted-foreground))]" />
-                        <span className="truncate">{item}</span>
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <div className="mt-2 min-h-5 text-center text-xs text-[hsl(var(--muted-foreground))]" aria-live="polite">
-              {isSuggesting && <span className="inline-flex items-center gap-1.5"><LoaderCircle className="h-3.5 w-3.5 animate-spin" /> {t.home.suggestLoading}</span>}
-            </div>
-
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {t.home.popularPrompts.slice(0, 4).map((promptText) => (
-                <button
-                  key={promptText}
-                  type="button"
-                  onClick={() => handleSearch(promptText)}
-                  className="city-prompt-chip"
-                >
-                  {promptText}
-                </button>
-              ))}
-            </div>
-
-            {recentSearches.length > 0 && (
-              <div className="mx-auto mt-10 max-w-[680px] border-t border-[hsl(var(--border))] pt-5 text-left">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="inline-flex items-center gap-2 text-xs font-medium text-[hsl(var(--muted-foreground))]">
-                    <Clock3 className="h-3.5 w-3.5" />{t.home.recentTitle}
-                  </p>
-                  <Link to="/history" className="text-xs font-medium text-[hsl(var(--primary))] hover:underline">
-                    {t.home.recentHistory}
-                  </Link>
-                </div>
-                <div className="flex flex-wrap gap-x-5 gap-y-1">
-                  {recentSearches.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSearch(item.query)}
-                      className="max-w-full truncate py-1 text-sm text-[hsl(var(--muted-foreground))] transition-colors hover:text-[hsl(var(--foreground))]"
-                    >
-                      {item.query}
-                    </button>
-                  ))}
-                </div>
+    <div className="discover-home">
+      <DiscoveryHeader />
+      <main ref={page} className="discover-container discover-main">
+        <section className="discover-intro" data-intro aria-labelledby="discover-title">
+          <div>
+            <p className="discover-location"><MapPin size={15} aria-hidden="true" /> {city}, {pick("Казахстан", "Kazakhstan", "Қазақстан")}</p>
+            <h1 id="discover-title">{pick("Откройте Астану", "Explore Astana", "Астананы ашыңыз")}</h1>
+            <p className="discover-subtitle">{pick("Найдите место под настроение и планы.", "Find a place for whatever you have in mind.", "Көңіл күйіңіз бен жоспарыңызға сай орын табыңыз.")}</p>
+          </div>
+          <div className="discover-search" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+            <form role="search" onSubmit={(event) => { event.preventDefault(); search(query); }}>
+              <Search size={21} aria-hidden="true" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} onFocus={() => setFocused(true)} onKeyDown={(event) => { if (event.key === "Escape") setFocused(false); }} aria-label={ai} placeholder={placeholder} enterKeyHint="search" />
+              <button type="submit" disabled={!query.trim()}><span>{ai}</span><ArrowRight size={18} aria-hidden="true" /></button>
+            </form>
+            {focused && (suggestions.length > 0 || suggest.isFetching) && (
+              <div className="discover-suggestions" ref={suggestionsRef}>
+                {suggest.isFetching && <p role="status">{t.home.suggestLoading}</p>}
+                {suggestions.map((value) => <button key={value} type="button" onClick={() => search(value)}><Search size={15} aria-hidden="true" />{value}</button>)}
               </div>
             )}
-          </motion.div>
+          </div>
+          <div className="discover-prompts">
+            {(history?.length ? history.slice(0, 3).map((item) => item.query) : t.home.popularPrompts.slice(0, 3)).map((prompt, index) => (
+              <button key={`${prompt}-${index}`} type="button" onClick={() => search(prompt)}>{history?.length ? <Clock3 size={13} /> : <ArrowUpRight size={13} />}{prompt}</button>
+            ))}
+          </div>
         </section>
-
-        {popularPlaces.length > 0 && (
-          <section className="mx-auto max-w-[900px] border-t border-[hsl(var(--border))] py-10 sm:py-12">
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Астана · 2GIS</p>
-                <h2 className="mt-1 text-xl font-semibold tracking-tight">{t.home.popularNow}</h2>
+        <nav data-intro className="discover-categories" aria-label={t.home.categories}>
+          {categories.map((category) => <button key={category.id} type="button" aria-pressed={active.id === category.id} onClick={() => setActive(category)}><category.icon size={20} strokeWidth={1.7} aria-hidden="true" />{category.labels[lang]}</button>)}
+        </nav>
+        <div ref={cards} className="discover-collections">
+          {groups.map(({ title, places }, index) => (index === 0 || places.length > 0) && (
+            <section key={index} className="discover-section" aria-labelledby={`collection-${index}`}>
+              <div className="discover-section-head"><h2 id={`collection-${index}`}>{title}</h2>
+                <button type="button" onClick={() => search(`${active.id === "all" ? title : active.labels[lang]} · ${city}`)}>{ai}<ArrowUpRight size={16} /></button>
               </div>
-              <Link
-                to={`/chat?q=${encodeURIComponent("Популярные места Астана")}`}
-                className="inline-flex items-center gap-1 text-sm font-medium text-[hsl(var(--primary))] hover:underline"
-              >
-                {t.home.topPickAll}<ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="divide-y divide-[hsl(var(--border))]">
-              {popularPlaces.map((place) => (
-                <button
-                  key={place.place_id}
-                  type="button"
-                  onClick={() => handleSearch(place.name)}
-                  className="group flex w-full items-center gap-4 py-4 text-left"
-                >
-                  {place.photos?.[0] ? (
-                    <img src={place.photos[0]} alt="" loading="lazy" className="h-14 w-16 shrink-0 rounded-lg object-cover" />
-                  ) : (
-                    <span className="flex h-14 w-16 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--secondary))] text-[hsl(var(--muted-foreground))]">
-                      <MapPin className="h-5 w-5" />
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold group-hover:text-[hsl(var(--primary))]">{place.name}</span>
-                    <span className="mt-1 block truncate text-xs text-[hsl(var(--muted-foreground))]">{place.categories[0] || place.address}</span>
-                  </span>
-                  {place.rating != null && (
-                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium tabular-nums">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{place.rating.toFixed(1)}
-                    </span>
-                  )}
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[hsl(var(--muted-foreground))] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              {popular.isPending ? <div className="discover-grid" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="discover-placeholder skeleton" />)}</div> : places.length ? (
+                <div className="discover-grid">{places.map((place, i) => <DiscoveryCard key={place.place_id} place={place} eager={index === 0 && i < 2} />)}</div>
+              ) : <div className="discover-empty"><MapPin size={24} aria-hidden="true" /><p>{popular.isError ? pick("Не удалось загрузить места", "Could not load places", "Орындар жүктелмеді") : pick("В этой подборке пока нет мест", "This collection has no places yet", "Бұл жинақта әзірге орын жоқ")}</p>
+                <button type="button" onClick={() => popular.isError ? void popular.refetch() : search(`${active.labels[lang]} · ${city}`)}>{popular.isError ? pick("Повторить", "Retry", "Қайталау") : ai}<ArrowRight size={16} /></button></div>}
+            </section>
+          ))}
+        </div>
+        {active.id === "all" && (
+          <section className="discover-section" aria-labelledby="discover-ideas">
+            <div className="discover-section-heading"><h2 id="discover-ideas">{pick("Идеи для прогулки и встречи", "Ideas for your next outing", "Серуен мен кездесуге арналған идеялар")}</h2></div>
+            <div className="discover-ideas">
+              {[categories[5], categories[4], categories[6]].map(({ id, icon: Icon, labels }) => (
+                <button key={id} type="button" onClick={() => search(`${labels[lang]} · ${city}`)}>
+                  <Icon size={20} aria-hidden="true" /> <span>{labels[lang]}</span><ArrowUpRight size={16} aria-hidden="true" />
                 </button>
               ))}
             </div>

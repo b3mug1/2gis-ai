@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useReveal } from "@/hooks/useReveal";
 import type { PlaceRecommendation, SearchResponse } from "@/types/api";
 import { PlaceCard } from "@/components/search/PlaceCard";
 import { Badge } from "@/components/ui/badge";
@@ -22,10 +22,10 @@ export function SearchResults({
 }: SearchResultsProps) {
   const all = [data.recommendation, ...data.alternatives].filter(Boolean);
 
+  const grid = useReveal<HTMLDivElement>("[data-reveal]", data);
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+    <div
       className="w-full space-y-2.5"
     >
       <div className="flex items-center justify-between px-0.5">
@@ -35,13 +35,12 @@ export function SearchResults({
         <Badge variant="secondary">{data.source}</Badge>
       </div>
 
-      <div className="grid gap-2.5">
+      <div ref={grid} className="grid gap-4">
         {all.map((place, i) => (
           <PlaceCard
             key={place.place_id}
             place={place}
             isTop={i === 0}
-            index={i}
             isCompared={selectedCompareIds.includes(place.place_id)}
             isSelected={selectedPlaceId === place.place_id}
             onSelectPlace={onSelectPlace}
@@ -49,6 +48,6 @@ export function SearchResults({
           />
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

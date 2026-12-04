@@ -40,6 +40,8 @@ export function PhotoCarousel({ photos, name }: PhotoCarouselProps) {
             key={currentIndex}
             src={photos[currentIndex]}
             alt={`${name} - фото ${currentIndex + 1}`}
+            loading="lazy"
+            decoding="async"
             custom={direction}
             variants={variants}
             initial="enter"
@@ -60,14 +62,18 @@ export function PhotoCarousel({ photos, name }: PhotoCarouselProps) {
         {photos.length > 1 && (
           <>
             <button
+              type="button"
+              aria-label="Предыдущее фото"
               onClick={prev}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70 backdrop-blur-sm"
+              className="absolute left-2 top-1/2 -translate-y-1/2 size-10 rounded-full bg-black/50 text-white flex items-center justify-center transition-opacity hover:bg-black/70 backdrop-blur-sm"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
+              type="button"
+              aria-label="Следующее фото"
               onClick={next}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70 backdrop-blur-sm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 size-10 rounded-full bg-black/50 text-white flex items-center justify-center transition-opacity hover:bg-black/70 backdrop-blur-sm"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -80,6 +86,9 @@ export function PhotoCarousel({ photos, name }: PhotoCarouselProps) {
           {photos.map((_, i) => (
             <button
               key={i}
+              type="button"
+              aria-label={`Фото ${i + 1}`}
+              aria-pressed={i === currentIndex}
               onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
               className={cn(
                 "rounded-full transition-all",

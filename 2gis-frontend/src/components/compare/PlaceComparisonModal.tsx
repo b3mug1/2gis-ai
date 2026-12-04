@@ -1,6 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import * as Dialog from "@radix-ui/react-dialog";
+import type { ReactNode } from "react";
+import { useReveal } from "@/hooks/useReveal";
 import { Check, Info, Sparkles, Trophy, X } from "lucide-react";
 import { Rating } from "@/components/shared/Rating";
 import { PriceBadge } from "@/components/shared/PriceBadge";
@@ -15,6 +17,11 @@ interface PlaceComparisonModalProps {
   isLoading: boolean;
 }
 
+function ComparisonPanel({ children }: { children: ReactNode }) {
+  const panel = useReveal<HTMLDivElement>("");
+  return <div ref={panel} className="flex max-h-[85dvh] flex-col overflow-hidden rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-xl">{children}</div>;
+}
+
 export function PlaceComparisonModal({
   isOpen,
   onClose,
@@ -22,26 +29,12 @@ export function PlaceComparisonModal({
   comparisonData,
   isLoading,
 }: PlaceComparisonModalProps) {
-  if (!isOpen) return null;
-
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-        />
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.97, y: 10 }}
-          transition={{ duration: 0.18 }}
-          className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-xl"
-        >
+    <Dialog.Root open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="discover-dialog-overlay fixed inset-0 z-50 bg-black/45" />
+        <Dialog.Content className="discover-dialog fixed inset-x-4 top-1/2 z-50 mx-auto max-w-4xl -translate-y-1/2 outline-none">
+          <ComparisonPanel>
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[hsl(var(--border))] px-5 py-4">
             <div className="flex items-center gap-3">
@@ -49,12 +42,12 @@ export function PlaceComparisonModal({
                 <Sparkles className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-[hsl(var(--foreground))]">
+                <Dialog.Title className="text-base font-semibold tracking-tight text-[hsl(var(--foreground))]">
                   AI Сравнение заведений
-                </h2>
-                <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                </Dialog.Title>
+                <Dialog.Description className="text-xs text-[hsl(var(--muted-foreground))]">
                   Сравниваем {places.length} заведений 2GIS по отзывам и критериям
-                </p>
+                </Dialog.Description>
               </div>
             </div>
             <button
@@ -192,8 +185,9 @@ export function PlaceComparisonModal({
               </div>
             )}
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+          </ComparisonPanel>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

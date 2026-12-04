@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   Check,
   Clock,
@@ -31,7 +30,6 @@ import { Button } from "@/components/ui/button";
 interface PlaceCardProps {
   place: PlaceRecommendation;
   isTop?: boolean;
-  index?: number;
   isCompared?: boolean;
   isSelected?: boolean;
   onSelectPlace?: (placeId: string) => void;
@@ -41,7 +39,6 @@ interface PlaceCardProps {
 export function PlaceCard({
   place,
   isTop = false,
-  index = 0,
   isCompared = false,
   isSelected = false,
   onSelectPlace,
@@ -110,13 +107,10 @@ export function PlaceCard({
 
   return (
     <>
-      <motion.article
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.03, duration: 0.18 }}
+      <article data-reveal
         onClick={() => hasMap && onSelectPlace?.(place.place_id)}
         className={cn(
-          "group relative overflow-hidden rounded-xl border bg-[hsl(var(--card))] transition-all duration-150",
+          "discover-result group relative overflow-hidden rounded-2xl border bg-[hsl(var(--card))] transition-all duration-150",
           hasMap && "cursor-pointer",
           isSelected
             ? "border-[hsl(var(--primary))] ring-2 ring-[hsl(var(--primary)/0.15)] shadow-sm"
@@ -310,7 +304,7 @@ export function PlaceCard({
             )}
           </div>
         </div>
-      </motion.article>
+      </article>
 
       {hasMap && (
         <MapModal
