@@ -1,8 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <rect width="48" height="48" rx="15" fill="#0D2630"/>
-  <circle cx="21.5" cy="20.8" r="13.1" stroke="#43C4D0" stroke-width="2.5"/>
-  <path d="m30.8 30.2 7 7" stroke="#F2C55B" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="21.5" cy="17.2" r="2.6" fill="#F2C55B"/>
-  <path d="M11.8 25.9c2.6-1.8 5.8-2.7 9.7-2.7 3.8 0 7 .9 9.7 2.7" stroke="#A3E6DF" stroke-width="1.7" stroke-linecap="round"/>
-  <path d="M14.5 29.2c2.1-1.1 4.5-1.7 7-1.7 2.6 0 5 .6 7.1 1.7" stroke="#43C4D0" stroke-opacity=".68" stroke-width="1.4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="pin" x1="21" y1="16" x2="96" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A138F5"/>
+      <stop offset=".48" stop-color="#3151F4"/>
+      <stop offset="1" stop-color="#00BCEB"/>
+    </linearGradient>
+    <linearGradient id="route" x1="40" y1="67" x2="101" y2="92" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2851F1"/>
+      <stop offset="1" stop-color="#00BCEB"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="25" fill="#FFFFFF"/>
+  <path d="M97 49C97 28.2 80.1 12 59.2 12 38.1 12 21 28.9 21 49.7c0 18.4 16.6 34.1 38.1 55.3 7.3-7.1 13.7-13.3 19-19.4" stroke="url(#pin)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M30 68V55h9v8h4V47h12v21h7V56h8v12h5V50h10v18h4V56h9v12H30Z" fill="#1D3688"/>
+  <circle cx="60" cy="36.5" r="4.6" fill="#1D3688"/>
+  <path d="M57.5 42c1.7 4.8 2.1 12.3 2.3 26M62.5 42c-1.7 4.8-2.1 12.3-2.3 26M57.9 44.7l-5.2 6.1 5.8-2.6M62.1 44.7l5.2 6.1-5.8-2.6M59.1 48.2l-6.9-4.6M60.9 48.2l6.9-4.6" stroke="#1D3688" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M39 68c12.2-3.8 21.7-.4 30.2 8.4L87 95h16" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 68c12.2-3.8 21.7-.4 30.2 8.4L87 95h16" stroke="url(#route)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

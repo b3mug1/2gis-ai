@@ -26,10 +26,12 @@ body.light,
   --input: 214 18% 90%;
   --sidebar-bg: 0 0% 100%;
 
-  --primary: 190 88% 31%;              /* Kazakhstan sky turquoise */
+  --primary: 221 83% 53%;              /* QalaMap cobalt */
   --primary-foreground: 0 0% 100%;
-  --ring: 190 88% 31%;
-  --brand-gold: 43 87% 65%;
+  --ring: 221 83% 53%;
+  --brand-violet: 269 88% 60%;
+  --brand-blue: 229 89% 58%;
+  --brand-cyan: 192 100% 46%;
 
   --font-sans:
     "Onest",
@@ -77,10 +79,9 @@ body[data-theme="dark"],
   --input: 217 33% 19%;
   --sidebar-bg: 222 47% 7%;
 
-  --primary: 190 90% 56%;              /* Lit steppe sky */
+  --primary: 217 91% 68%;              /* Luminous QalaMap blue */
   --primary-foreground: 222 47% 6%;
-  --ring: 190 90% 56%;
-  --brand-gold: 43 87% 68%;
+  --ring: 217 91% 68%;
 }
 
 :root.dark.low-light,
@@ -102,9 +103,9 @@ body[data-theme="dark"][data-low-light="true"],
   --border: 240 5% 13%;
   --input: 240 5% 13%;
   --sidebar-bg: 0 0% 0%;
-  --primary: 190 90% 56%;
+  --primary: 217 91% 68%;
   --primary-foreground: 222 47% 6%;
-  --brand-gold: 43 87% 68%;
+  --ring: 217 91% 68%;
 }
 
 @theme {
@@ -127,6 +128,9 @@ body[data-theme="dark"][data-low-light="true"],
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  --color-brand-violet: hsl(var(--brand-violet));
+  --color-brand-blue: hsl(var(--brand-blue));
+  --color-brand-cyan: hsl(var(--brand-cyan));
 
   --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
