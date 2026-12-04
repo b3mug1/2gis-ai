@@ -97,6 +97,14 @@ export function MapView({ places, center, selectedPlaceId, onSelectPlace, active
 
     function initMap() {
       if (!containerRef.current || !window.DG) return;
+      if (typeof window.DG.map !== "function") {
+        if (typeof (window.DG as unknown as { then?: (cb: () => void) => void }).then === "function") {
+          (window.DG as unknown as { then: (cb: () => void) => void }).then(() => {
+            if (typeof window.DG?.map === "function") initMap();
+          });
+        }
+        return;
+      }
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;

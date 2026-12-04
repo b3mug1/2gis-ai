@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import { motion, AnimatePresence } from "framer-motion";
 import { Map as MapIcon, RotateCcw, SlidersHorizontal, Sparkles, Trophy, X } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/context/LanguageContext";
+import { animateOverlayEnter } from "@/lib/motion";
 import { ChatWindow } from "@/components/chat/ChatWindow";
 import { ChatInput } from "@/components/chat/ChatInput";
 import { FilterPanel, SearchFilters } from "@/components/chat/FilterPanel";
@@ -44,7 +44,14 @@ export function ChatPage() {
   const lastQuery = useRef<string>("");
   const searchControllerRef = useRef<AbortController | null>(null);
   const searchRequestIdRef = useRef(0);
+  const compareBarRef = useRef<HTMLDivElement>(null);
   const { language, t } = useLanguage();
+
+  useEffect(() => {
+    if (selectedComparePlaces.length > 0 && compareBarRef.current) {
+      animateOverlayEnter(compareBarRef.current);
+    }
+  }, [selectedComparePlaces.length]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -273,7 +280,7 @@ export function ChatPage() {
         )}
       >
         {/* Workspace Header */}
-        <header className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-3 sm:px-6">
+        <div className="border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
               <div className="min-w-0">
@@ -404,7 +411,7 @@ export function ChatPage() {
               На авто
             </button>
           </div>
-        </header>
+        </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col">
           <FilterPanel
@@ -425,43 +432,39 @@ export function ChatPage() {
           />
 
           {/* Floating Comparison Selection Bar */}
-          <AnimatePresence>
-            {selectedComparePlaces.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 12 }}
-                className="absolute bottom-24 left-4 right-4 z-20 mx-auto flex max-w-lg items-center justify-between rounded-xl border border-[hsl(var(--primary))] bg-[hsl(var(--card))] px-3.5 py-2.5 shadow-lg"
-              >
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[hsl(var(--primary))]" />
-                  <span className="text-xs font-semibold text-[hsl(var(--foreground))]">
-                    Выбрано {selectedComparePlaces.length} заведения
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="xs"
-                    onClick={handleStartCompare}
-                    disabled={selectedComparePlaces.length < 2}
-                  >
-                    <Trophy className="h-3 w-3" />
-                    <span>Сравнить в ИИ</span>
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedComparePlaces([])}
-                    aria-label="Сбросить выбор"
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {selectedComparePlaces.length > 0 && (
+            <div
+              ref={compareBarRef}
+              className="absolute bottom-24 left-4 right-4 z-20 mx-auto flex max-w-lg items-center justify-between rounded-2xl border border-[hsl(var(--primary))] bg-[hsl(var(--card))] px-4 py-2.5 shadow-[var(--discover-shadow-elevated)]"
+            >
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[hsl(var(--primary))]" />
+                <span className="text-xs font-semibold text-[hsl(var(--foreground))]">
+                  Выбрано {selectedComparePlaces.length} заведения
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="xs"
+                  onClick={handleStartCompare}
+                  disabled={selectedComparePlaces.length < 2}
+                >
+                  <Trophy className="h-3 w-3" />
+                  <span>Сравнить в ИИ</span>
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedComparePlaces([])}
+                  aria-label="Сбросить выбор"
+                  className="flex h-7 w-7 items-center justify-center rounded-md border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
 
           <ChatInput
             onSend={handleSend}

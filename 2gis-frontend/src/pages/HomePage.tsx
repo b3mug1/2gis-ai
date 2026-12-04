@@ -1,41 +1,62 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Clock3, Coffee, Compass, Heart, Landmark, MapPin, Search, Trees, Utensils, Wrench } from "lucide-react";
+import {
+  ArrowUpRight,
+  Coffee,
+  Compass,
+  Heart,
+  Landmark,
+  MapPin,
+  Sparkles,
+  Trees,
+  Utensils,
+  Wrench,
+} from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { DiscoveryHeader } from "@/components/layout/DiscoveryHeader";
 import { DiscoveryCard } from "@/components/search/DiscoveryCard";
+import { CategoryTabs } from "@/components/search/CategoryTabs";
+import { PlaceSearchBar } from "@/components/search/PlaceSearchBar";
+import { SectionHeading } from "@/components/shared/SectionHeading";
 import { useHistory } from "@/hooks/useHistory";
 import { useReveal } from "@/hooks/useReveal";
 import { useLanguage } from "@/context/LanguageContext";
 import { discoverService } from "@/services/discoverService";
 import type { PlaceRecommendation } from "@/types/api";
 
-const categories = [
+const CATEGORIES = [
   { id: "all", icon: Compass, labels: ["Все места", "Explore", "Барлық орын"], match: /./ },
-  { id: "food", icon: Utensils, labels: ["Рестораны", "Restaurants", "Мейрамханалар"], match: /ресторан|restaurant|мейрамхана/i },
-  { id: "coffee", icon: Coffee, labels: ["Кофейни", "Coffee shops", "Кофеханалар"], match: /кофейн|coffee|кофехана/i },
-  { id: "fun", icon: Compass, labels: ["Развлечения", "Entertainment", "Ойын-сауық"], match: /развлеч|entertainment|ойын-сауық/i },
+  { id: "food", icon: Utensils, labels: ["Рестораны", "Restaurants", "Мейрамханалар"], match: /ресторан|restaurant|мейрамхана|кафе|bistro/i },
+  { id: "coffee", icon: Coffee, labels: ["Кофейни", "Coffee shops", "Кофеханалар"], match: /кофейн|coffee|кофехана|кофе/i },
+  { id: "fun", icon: Sparkles, labels: ["Развлечения", "Entertainment", "Ойын-сауық"], match: /развлеч|entertainment|ойын-сауық|кино|театр|клуб/i },
   { id: "sights", icon: Landmark, labels: ["Достопримечательности", "Sights", "Көрікті жерлер"], match: /музе|достопримечательност|museum|landmark|мұражай|ескерткіш/i },
-  { id: "date", icon: Heart, labels: ["Для свидания", "For a date", "Кездесуге"], match: /романтич|romantic/i },
-  { id: "outdoor", icon: Trees, labels: ["На свежем воздухе", "Outdoors", "Таза ауада"], match: /парк|сквер|park|саябақ/i },
+  { id: "date", icon: Heart, labels: ["Для свидания", "Date spots", "Кездесуге"], match: /романтич|romantic|свидан|вино|lounge|лаунж/i },
+  { id: "outdoor", icon: Trees, labels: ["На свежем воздухе", "Outdoors", "Таза ауада"], match: /парк|сквер|park|саябақ|набережн/i },
   { id: "services", icon: Wrench, labels: ["Услуги", "Services", "Қызметтер"], match: /услуг|service|қызмет/i },
 ] as const;
 
 export function HomePage() {
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
-  const [focused, setFocused] = useState(false);
-  const [active, setActive] = useState<(typeof categories)[number]>(categories[0]);
+  const [activeId, setActiveId] = useState<string>(CATEGORIES[0].id);
+
   const { language, t } = useLanguage();
   const lang = language === "ru" ? 0 : language === "en" ? 1 : 2;
   const pick = (ru: string, en: string, kz: string) => [ru, en, kz][lang];
+
   const navigate = useNavigate();
   const { data: history } = useHistory();
-  const popular = useQuery({ queryKey: ["discovery", "popular"], queryFn: () => discoverService.getPopular(12), staleTime: 5 * 60_000 });
+
+  const popular = useQuery({
+    queryKey: ["discovery", "popular"],
+    queryFn: () => discoverService.getPopular(16),
+    staleTime: 5 * 60_000,
+  });
+
   const suggest = useQuery({
     queryKey: ["discovery", "suggest", debounced],
     queryFn: ({ signal }) => discoverService.suggest(debounced, 5, signal),
-    enabled: focused && debounced.length >= 2 && debounced === query.trim(),
+    enabled: debounced.length >= 2 && debounced === query.trim(),
     retry: false,
   });
 
@@ -49,82 +70,339 @@ export function HomePage() {
     if (value) navigate(`/chat?q=${encodeURIComponent(value)}`);
   }
 
-  const all = (popular.data ?? []).filter((place) => place.place_id && !place.place_id.startsWith("fb_"));
-  const matches = (place: PlaceRecommendation) => place.categories.some((category) => active.match.test(category));
-  const selected = active.id === "all" ? all : all.filter(matches);
-  const featured = selected.slice(0, 4);
-  const coffee = active.id === "all" ? all.filter((p) => categories[2].match.test(p.categories.join(" ")) && !featured.includes(p)).slice(0, 4) : [];
-  const more = selected.filter((p) => !featured.includes(p) && !coffee.includes(p));
-  const page = useReveal("[data-intro]");
-  const cards = useReveal<HTMLDivElement>("[data-reveal]", `${active.id}:${popular.dataUpdatedAt}`);
-  const suggestions = focused && query.trim() === debounced ? suggest.data ?? [] : [];
-  const suggestionsRef = useReveal<HTMLDivElement>("", suggestions.length);
-  const placeholder = pick("Уютный ресторан для свидания до 15 000 ₸", "A cozy dinner spot under ₸15,000", "15 000 ₸ дейінгі жайлы мейрамхана");
+  const activeCategory = CATEGORIES.find((c) => c.id === activeId) ?? CATEGORIES[0];
+  const allPlaces = (popular.data ?? []).filter(
+    (place) => place.place_id && !place.place_id.startsWith("fb_")
+  );
+
+  const matchesCategory = (place: PlaceRecommendation, pattern: RegExp) =>
+    place.categories.some((cat) => pattern.test(cat)) ||
+    pattern.test(place.name) ||
+    pattern.test(place.reason ?? "");
+
+  const filteredPlaces =
+    activeCategory.id === "all"
+      ? allPlaces
+      : allPlaces.filter((p) => matchesCategory(p, activeCategory.match));
+
+  const featured = filteredPlaces.slice(0, 8);
+  const usedIds = new Set(featured.map((p) => p.place_id));
+
+  const coffeeSpots =
+    activeCategory.id === "all"
+      ? allPlaces
+          .filter((p) => !usedIds.has(p.place_id) && matchesCategory(p, CATEGORIES[2].match))
+          .slice(0, 4)
+      : [];
+  coffeeSpots.forEach((p) => usedIds.add(p.place_id));
+
+  const dateSpots =
+    activeCategory.id === "all"
+      ? allPlaces
+          .filter((p) => !usedIds.has(p.place_id) && matchesCategory(p, CATEGORIES[5].match))
+          .slice(0, 4)
+      : [];
+  dateSpots.forEach((p) => usedIds.add(p.place_id));
+
+  const exploreMore =
+    activeCategory.id === "all"
+      ? allPlaces.filter((p) => !usedIds.has(p.place_id)).slice(0, 8)
+      : filteredPlaces.slice(8);
+
+  const introRef = useReveal<HTMLElement>("[data-intro]");
+  const collectionsRef = useReveal<HTMLDivElement>(
+    "[data-reveal]",
+    `${activeId}:${popular.dataUpdatedAt}`,
+    { y: 14, duration: 300, staggerMs: 32 }
+  );
+
+  const suggestions = query.trim() === debounced ? suggest.data ?? [] : [];
+  const quickPrompts = history?.length
+    ? history.slice(0, 3).map((item) => ({ text: item.query, isHistory: true }))
+    : t.home.popularPrompts.slice(0, 3).map((text) => ({ text, isHistory: false }));
+
   const city = pick("Астана", "Astana", "Астана");
-  const ai = pick("Найти с ИИ", "Search with AI", "ЖИ арқылы іздеу");
-  const groups = [
-    { title: active.id === "all" ? pick("Популярное в Астане", "Popular in Astana", "Астанадағы танымал орындар") : active.labels[lang], places: featured },
-    { title: pick("Уютные кофейни", "Cozy coffee shops", "Жайлы кофеханалар"), places: coffee },
-    { title: pick("Ещё места", "More places", "Басқа орындар"), places: more },
+  const aiAction = pick("Найти с ИИ", "Search with AI", "ЖИ арқылы іздеу");
+  const placeholder = pick(
+    "Найди уютный ресторан для свидания в Астане до 15 000 ₸",
+    "Find a cozy date-night restaurant in Astana under ₸15,000",
+    "Астанада 15 000 ₸ дейінгі жайлы мейрамхана тап"
+  );
+
+  const aiCuratedCollections = [
+    {
+      title: pick("Уютный ужин для свидания", "Cozy dinner for a date", "Кездесуге арналған жайлы кешкі ас"),
+      subtitle: pick("Тихие рестораны с атмосферой до 15 000 ₸", "Quiet atmospheric spots under ₸15,000", "15 000 ₸ дейінгі тыныш мейрамханалар"),
+      query: pick("Уютный ресторан для свидания в Астане до 15 000 ₸", "Cozy romantic restaurant in Astana under 15000 KZT", "Астанада кездесуге арналған жайлы мейрамхана"),
+      icon: Heart,
+    },
+    {
+      title: pick("Кофейня поработать с ноутбуком", "Coffee shops for laptop work", "Ноутбукпен жұмыс істеуге кофехана"),
+      subtitle: pick("Спешелти кофе, Wi-Fi и розетки", "Specialty coffee, Wi-Fi and power outlets", "Дәмді кофе, Wi-Fi және тыныш орта"),
+      query: pick("Тихая кофейня в Астане с Wi-Fi для работы за ноутбуком", "Quiet coffee shop in Astana with Wi-Fi for working", "Астанада жұмыс істеуге ыңғайлы тыныш кофехана"),
+      icon: Coffee,
+    },
+    {
+      title: pick("Прогулка и интересные места", "Walks and places to explore", "Серуендеу және қызықты орындар"),
+      subtitle: pick("Парки, набережная и главные локации", "Parks, riverfront and key city landmarks", "Саябақтар, жағалау және көрікті жерлер"),
+      query: pick("Куда сходить погулять в Астане вечером", "Best places for an evening walk in Astana", "Астанада кешке қайда серуендеуге болады"),
+      icon: Trees,
+    },
   ];
+
+  const categoryTabs = CATEGORIES.map((c) => ({
+    id: c.id,
+    icon: c.icon,
+    label: c.labels[lang],
+  }));
 
   return (
     <div className="discover-home">
       <DiscoveryHeader />
-      <main ref={page} className="discover-container discover-main">
-        <section className="discover-intro" data-intro aria-labelledby="discover-title">
-          <div>
-            <p className="discover-location"><MapPin size={15} aria-hidden="true" /> {city}, {pick("Казахстан", "Kazakhstan", "Қазақстан")}</p>
-            <h1 id="discover-title">{pick("Откройте Астану", "Explore Astana", "Астананы ашыңыз")}</h1>
-            <p className="discover-subtitle">{pick("Найдите место под настроение и планы.", "Find a place for whatever you have in mind.", "Көңіл күйіңіз бен жоспарыңызға сай орын табыңыз.")}</p>
+
+      {/* Compact Search Hero */}
+      <section
+        ref={introRef}
+        aria-labelledby="discover-title"
+        className="border-b border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.45)]"
+      >
+        <div className="discover-container py-7 sm:py-10">
+          <div className="max-w-3xl space-y-5">
+            <div data-intro className="space-y-2">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[hsl(var(--primary))]">
+                <MapPin size={14} aria-hidden="true" />
+                <span>
+                  {city}, {pick("Казахстан", "Kazakhstan", "Қазақстан")}
+                </span>
+              </p>
+              <h1
+                id="discover-title"
+                className="text-2xl sm:text-4xl font-bold tracking-[-0.035em] text-[hsl(var(--foreground))]"
+              >
+                {pick(
+                  "Откройте лучшие места Астаны",
+                  "Discover the best places in Astana",
+                  "Астананың үздік орындарын ашыңыз"
+                )}
+              </h1>
+              <p className="text-sm sm:text-base text-[hsl(var(--muted-foreground))]">
+                {pick(
+                  "Опишите планы своими словами — ИИ подберёт реальные места из каталога 2GIS.",
+                  "Describe what you are looking for — AI matches real places from 2GIS.",
+                  "Жоспарыңызды өз сөзіңізбен жазыңыз — ЖИ 2GIS каталогынан нақты орындарды табады."
+                )}
+              </p>
+            </div>
+
+            <div data-intro>
+              <PlaceSearchBar
+                value={query}
+                onChange={setQuery}
+                onSubmit={search}
+                placeholder={placeholder}
+                actionLabel={aiAction}
+                suggestions={suggestions}
+                isSuggestLoading={suggest.isFetching}
+                suggestLoadingLabel={t.home.suggestLoading}
+                quickPrompts={quickPrompts}
+              />
+            </div>
           </div>
-          <div className="discover-search" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-            <form role="search" onSubmit={(event) => { event.preventDefault(); search(query); }}>
-              <Search size={21} aria-hidden="true" />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} onFocus={() => setFocused(true)} onKeyDown={(event) => { if (event.key === "Escape") setFocused(false); }} aria-label={ai} placeholder={placeholder} enterKeyHint="search" />
-              <button type="submit" disabled={!query.trim()}><span>{ai}</span><ArrowRight size={18} aria-hidden="true" /></button>
-            </form>
-            {focused && (suggestions.length > 0 || suggest.isFetching) && (
-              <div className="discover-suggestions" ref={suggestionsRef}>
-                {suggest.isFetching && <p role="status">{t.home.suggestLoading}</p>}
-                {suggestions.map((value) => <button key={value} type="button" onClick={() => search(value)}><Search size={15} aria-hidden="true" />{value}</button>)}
+        </div>
+      </section>
+
+      {/* Horizontal Category Bar */}
+      <CategoryTabs
+        categories={categoryTabs}
+        activeId={activeId}
+        onSelect={setActiveId}
+        ariaLabel={t.home.categories}
+      />
+
+      {/* Discovery Sections */}
+      <main className="discover-container py-8 sm:py-10 space-y-12 sm:space-y-14">
+        <div ref={collectionsRef} className="space-y-12 sm:space-y-14">
+          {/* Primary Collection */}
+          <section aria-labelledby="section-featured">
+            <SectionHeading
+              id="section-featured"
+              title={
+                activeCategory.id === "all"
+                  ? pick("Популярное в Астане", "Popular in Astana", "Астанадағы танымал орындар")
+                  : activeCategory.labels[lang]
+              }
+              subtitle={
+                activeCategory.id === "all"
+                  ? pick("Проверенные места города по данным 2GIS", "Verified city places from 2GIS", "2GIS деректері бойынша тексерілген орындар")
+                  : undefined
+              }
+              actionLabel={aiAction}
+              onAction={() =>
+                search(
+                  activeCategory.id === "all"
+                    ? pick("Лучшие популярные места в Астане", "Top popular places in Astana", "Астанадағы үздік танымал орындар")
+                    : `${activeCategory.labels[lang]} · ${city}`
+                )
+              }
+            />
+
+            {popular.isPending ? (
+              <div
+                className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8"
+                aria-busy="true"
+              >
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="space-y-2.5">
+                    <div className="aspect-[4/3] w-full rounded-2xl skeleton" />
+                    <div className="h-4 w-3/4 rounded-md skeleton" />
+                    <div className="h-3.5 w-1/2 rounded-md skeleton" />
+                  </div>
+                ))}
+              </div>
+            ) : featured.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+                {featured.map((place, index) => (
+                  <DiscoveryCard
+                    key={place.place_id}
+                    place={place}
+                    eager={index < 4}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--secondary)/0.5)] p-6">
+                <div className="flex items-start gap-3.5">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]">
+                    <MapPin size={20} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
+                      {popular.isError
+                        ? pick("Не удалось загрузить подборку", "Could not load places", "Орындар жүктелмеді")
+                        : pick("В этой категории пока нет мест в быстрой подборке", "No places in this quick collection yet", "Бұл санатта әзірге орындар жоқ")}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">
+                      {popular.isError
+                        ? pick("Проверьте соединение и попробуйте снова.", "Check your connection and retry.", "Байланысты тексеріп, қайталап көріңіз.")
+                        : pick("Запустите ИИ-поиск, чтобы найти актуальные места в 2GIS.", "Run an AI search to find live 2GIS places.", "2GIS-тен өзекті орындарды табу үшін ЖИ-іздеуді қосыңыз.")}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    popular.isError
+                      ? void popular.refetch()
+                      : search(`${activeCategory.labels[lang]} · ${city}`)
+                  }
+                  className="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-xs font-semibold hover:bg-[hsl(var(--primary)/0.9)] transition-colors cursor-pointer shrink-0"
+                >
+                  <span>
+                    {popular.isError
+                      ? pick("Повторить", "Retry", "Қайталау")
+                      : aiAction}
+                  </span>
+                </button>
               </div>
             )}
-          </div>
-          <div className="discover-prompts">
-            {(history?.length ? history.slice(0, 3).map((item) => item.query) : t.home.popularPrompts.slice(0, 3)).map((prompt, index) => (
-              <button key={`${prompt}-${index}`} type="button" onClick={() => search(prompt)}>{history?.length ? <Clock3 size={13} /> : <ArrowUpRight size={13} />}{prompt}</button>
+          </section>
+
+          {/* Cozy Coffee Shops */}
+          {coffeeSpots.length > 0 && (
+            <section aria-labelledby="section-coffee">
+              <SectionHeading
+                id="section-coffee"
+                title={pick("Уютные кофейни", "Cozy coffee shops", "Жайлы кофеханалар")}
+                actionLabel={pick("Все кофейни", "All coffee shops", "Барлық кофеханалар")}
+                onAction={() => search(pick("Уютные кофейни в Астане", "Cozy coffee shops in Astana", "Астанадағы жайлы кофеханалар"))}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+                {coffeeSpots.map((place) => (
+                  <DiscoveryCard key={place.place_id} place={place} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Perfect for a Date */}
+          {dateSpots.length > 0 && (
+            <section aria-labelledby="section-date">
+              <SectionHeading
+                id="section-date"
+                title={pick("Для свидания", "Perfect for a date", "Кездесуге тамаша")}
+                actionLabel={pick("Подобрать с ИИ", "Find with AI", "ЖИ-мен таңдау")}
+                onAction={() => search(pick("Романтический ресторан для свидания в Астане", "Romantic restaurant for a date in Astana", "Астанада кездесуге арналған мейрамхана"))}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+                {dateSpots.map((place) => (
+                  <DiscoveryCard key={place.place_id} place={place} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Places to Explore */}
+          {exploreMore.length > 0 && (
+            <section aria-labelledby="section-more">
+              <SectionHeading
+                id="section-more"
+                title={pick("Места для новых открытий", "Places to explore", "Жаңа ашылуларға арналған орындар")}
+                actionLabel={aiAction}
+                onAction={() => search(pick("Интересные места в Астане", "Interesting places in Astana", "Астанадағы қызықты орындар"))}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8">
+                {exploreMore.map((place) => (
+                  <DiscoveryCard key={place.place_id} place={place} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* AI Recommendations Section */}
+        <section
+          aria-labelledby="section-ai-ideas"
+          className="pt-4 border-t border-[hsl(var(--border))]"
+        >
+          <SectionHeading
+            id="section-ai-ideas"
+            title={pick("ИИ-подборки под ваш сценарий", "AI recommendations by mood", "Көңіл күйіңізге сай ЖИ-жинақтар")}
+            subtitle={pick(
+              "Выберите готовый запрос — ИИ проанализирует 2GIS и соберёт персональный список.",
+              "Pick a scenario — AI analyzes 2GIS and builds a tailored shortlist.",
+              "Дайын сұранысты таңдаңыз — ЖИ 2GIS деректерін талдап, жеке тізім жасайды."
+            )}
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {aiCuratedCollections.map(({ title, subtitle, query: promptQuery, icon: Icon }) => (
+              <button
+                key={title}
+                type="button"
+                onClick={() => search(promptQuery)}
+                className="group flex items-start gap-4 p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-left hover:border-[hsl(var(--primary)/0.45)] hover:shadow-[var(--discover-shadow-card)] transition-all duration-200 cursor-pointer"
+              >
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--primary)/0.08)] text-[hsl(var(--primary))] group-hover:bg-[hsl(var(--primary))] group-hover:text-[hsl(var(--primary-foreground))] transition-colors">
+                  <Icon size={20} aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
+                      {title}
+                    </h3>
+                    <ArrowUpRight
+                      size={16}
+                      aria-hidden="true"
+                      className="shrink-0 text-[hsl(var(--muted-foreground))] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[hsl(var(--primary))]"
+                    />
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[hsl(var(--muted-foreground))]">
+                    {subtitle}
+                  </p>
+                </div>
+              </button>
             ))}
           </div>
         </section>
-        <nav data-intro className="discover-categories" aria-label={t.home.categories}>
-          {categories.map((category) => <button key={category.id} type="button" aria-pressed={active.id === category.id} onClick={() => setActive(category)}><category.icon size={20} strokeWidth={1.7} aria-hidden="true" />{category.labels[lang]}</button>)}
-        </nav>
-        <div ref={cards} className="discover-collections">
-          {groups.map(({ title, places }, index) => (index === 0 || places.length > 0) && (
-            <section key={index} className="discover-section" aria-labelledby={`collection-${index}`}>
-              <div className="discover-section-head"><h2 id={`collection-${index}`}>{title}</h2>
-                <button type="button" onClick={() => search(`${active.id === "all" ? title : active.labels[lang]} · ${city}`)}>{ai}<ArrowUpRight size={16} /></button>
-              </div>
-              {popular.isPending ? <div className="discover-grid" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="discover-placeholder skeleton" />)}</div> : places.length ? (
-                <div className="discover-grid">{places.map((place, i) => <DiscoveryCard key={place.place_id} place={place} eager={index === 0 && i < 2} />)}</div>
-              ) : <div className="discover-empty"><MapPin size={24} aria-hidden="true" /><p>{popular.isError ? pick("Не удалось загрузить места", "Could not load places", "Орындар жүктелмеді") : pick("В этой подборке пока нет мест", "This collection has no places yet", "Бұл жинақта әзірге орын жоқ")}</p>
-                <button type="button" onClick={() => popular.isError ? void popular.refetch() : search(`${active.labels[lang]} · ${city}`)}>{popular.isError ? pick("Повторить", "Retry", "Қайталау") : ai}<ArrowRight size={16} /></button></div>}
-            </section>
-          ))}
-        </div>
-        {active.id === "all" && (
-          <section className="discover-section" aria-labelledby="discover-ideas">
-            <div className="discover-section-heading"><h2 id="discover-ideas">{pick("Идеи для прогулки и встречи", "Ideas for your next outing", "Серуен мен кездесуге арналған идеялар")}</h2></div>
-            <div className="discover-ideas">
-              {[categories[5], categories[4], categories[6]].map(({ id, icon: Icon, labels }) => (
-                <button key={id} type="button" onClick={() => search(`${labels[lang]} · ${city}`)}>
-                  <Icon size={20} aria-hidden="true" /> <span>{labels[lang]}</span><ArrowUpRight size={16} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
       </main>
     </div>
   );

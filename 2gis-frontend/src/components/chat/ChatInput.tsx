@@ -2,7 +2,6 @@
 
 import { useRef, useState, KeyboardEvent } from "react";
 import { Send, Loader2, MapPin, Mic, MicOff, SlidersHorizontal } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -179,7 +178,7 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
             onKeyDown={handleKey}
             placeholder={isRecording ? "Слушаю..." : t.chat.placeholder}
             rows={1}
-            className="max-h-[132px] flex-1 resize-none bg-transparent px-1.5 py-1.5 text-sm leading-relaxed text-[hsl(var(--foreground))] outline-none placeholder:text-[hsl(var(--muted-foreground)/0.75)]"
+            className="min-h-[38px] max-h-[132px] flex-1 resize-none overflow-y-auto bg-transparent px-1.5 py-2 text-sm leading-snug text-[hsl(var(--foreground))] outline-none placeholder:text-[hsl(var(--muted-foreground)/0.75)]"
             disabled={isLoading || disabled}
           />
 
@@ -227,19 +226,12 @@ export function ChatInput({ onSend, isLoading, disabled, onToggleFilters, showFi
                 {t.chat.locationAttached}
               </p>
             )}
-            <AnimatePresence>
-              {isRecording && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="flex items-center gap-1.5 text-[11px] font-medium text-[hsl(var(--destructive))]"
-                >
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[hsl(var(--destructive))] animate-pulse" />
-                  {t.chat.voiceStop}
-                </motion.p>
-              )}
-            </AnimatePresence>
+            {isRecording && (
+              <p className="flex items-center gap-1.5 text-[11px] font-medium text-[hsl(var(--destructive))]">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[hsl(var(--destructive))] animate-pulse" />
+                {t.chat.voiceStop}
+              </p>
+            )}
           </div>
           <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{t.chat.enterHelp}</p>
         </div>

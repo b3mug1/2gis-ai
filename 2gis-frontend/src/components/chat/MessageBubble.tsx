@@ -1,6 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { animateOverlayEnter } from "@/lib/motion";
 import { cn } from "@/utils/cn";
 import type { ChatMessage, PlaceRecommendation } from "@/types/api";
 import { UserMessage } from "./UserMessage";
@@ -21,11 +20,15 @@ export function MessageBubble({
   onSelectPlace,
   onToggleCompare,
 }: MessageBubbleProps) {
+  const bubbleRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    animateOverlayEnter(bubbleRef.current);
+  }, []);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18 }}
+    <div
+      ref={bubbleRef}
       className={cn(
         "flex w-full",
         message.role === "user" ? "justify-end" : "justify-start"
@@ -42,6 +45,6 @@ export function MessageBubble({
           onToggleCompare={onToggleCompare}
         />
       )}
-    </motion.div>
+    </div>
   );
 }

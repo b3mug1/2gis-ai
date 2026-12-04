@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { Star, X } from "lucide-react";
+import { animateOverlayEnter } from "@/lib/motion";
 import { cn } from "@/utils/cn";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -48,16 +49,21 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
     (filters.travel_mode ? 1 : 0) +
     (filters.max_travel_time_min ? 1 : 0);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (visible && panelRef.current) {
+      animateOverlayEnter(panelRef.current);
+    }
+  }, [visible]);
+
+  if (!visible) return null;
+
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.15, ease: "easeOut" }}
-          className="overflow-hidden border-b border-[hsl(var(--border))] bg-[hsl(var(--card))]"
-        >
+    <div
+      ref={panelRef}
+      className="overflow-hidden border-b border-[hsl(var(--border))] bg-[hsl(var(--card))]"
+    >
           <div className="px-4 py-3.5 sm:px-6 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -209,8 +215,6 @@ export function FilterPanel({ visible, filters, onChange, onClose }: FilterPanel
               </div>
             </div>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    </div>
   );
 }

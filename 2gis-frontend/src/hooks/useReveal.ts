@@ -1,7 +1,12 @@
 import { useEffect, useRef } from "react";
 import { animate, createScope, stagger } from "animejs";
+import { MOTION } from "@/lib/motion";
 
-export function useReveal<T extends HTMLElement = HTMLElement>(selector: string, revision?: unknown) {
+export function useReveal<T extends HTMLElement = HTMLElement>(
+  selector: string,
+  revision?: unknown,
+  options?: { y?: number; duration?: number; staggerMs?: number }
+) {
   const root = useRef<T>(null);
 
   useEffect(() => {
@@ -12,12 +17,22 @@ export function useReveal<T extends HTMLElement = HTMLElement>(selector: string,
       mediaQueries: { reduced: "(prefers-reduced-motion: reduce)" },
     }).add((activeScope) => {
       if (activeScope?.matches.reduced) return;
-      const targets = selector ? Array.from(element.querySelectorAll<HTMLElement>(selector)) : [element];
+      const targets = selector
+        ? Array.from(element.querySelectorAll<HTMLElement>(selector))
+        : [element];
       if (!targets.length) return;
-      animate(targets, { opacity: [0.45, 1], y: [9, 0], duration: 300, delay: stagger(32), ease: "out(3)" });
+      animate(targets, {
+        opacity: [0.01, 1],
+        y: [options?.y ?? 12, 0],
+        duration: options?.duration ?? MOTION.duration.normal,
+        delay: stagger(options?.staggerMs ?? MOTION.stagger.tight),
+        ease: MOTION.ease.out,
+      });
     });
-    return () => { scope.revert(); };
-  }, [selector, revision]);
+    return () => {
+      scope.revert();
+    };
+  }, [selector, revision, options?.y, options?.duration, options?.staggerMs]);
 
   return root;
 }
