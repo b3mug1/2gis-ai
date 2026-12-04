@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
@@ -34,10 +34,7 @@ export function OAuthCallbackPage() {
     if (processedRef.current) return;
     processedRef.current = true;
 
-    if (initialError) {
-      const timer = setTimeout(() => navigate("/login"), 3000);
-      return () => clearTimeout(timer);
-    }
+    if (initialError) return;
 
     if (!code || !provider) return;
 
@@ -54,7 +51,6 @@ export function OAuthCallbackPage() {
         setErrorMessage(
           e?.response?.data?.message || e?.message || "Failed to authenticate with provider."
         );
-        setTimeout(() => navigate("/login"), 3000);
       });
   }, [code, provider, state, initialError, oauthLogin, navigate]);
 
@@ -100,7 +96,7 @@ export function OAuthCallbackPage() {
           <p className="max-w-xs rounded-lg border border-[hsl(var(--destructive)/0.25)] bg-[hsl(var(--destructive)/0.08)] p-3 text-xs text-[hsl(var(--destructive))]">
             {errorMessage}
           </p>
-          <p className="pt-1 text-xs text-[hsl(var(--muted-foreground))]">Redirecting to login page...</p>
+          <Link to="/login" className="pt-1 text-sm font-medium text-[hsl(var(--primary))] underline">{t.login.signIn}</Link>
         </div>
       )}
     </motion.div>

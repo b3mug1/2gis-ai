@@ -60,11 +60,16 @@ function processQueue(error: unknown, token: string | null = null): void {
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
+    const originalRequest = error.config as (InternalAxiosRequestConfig & {
       _retry?: boolean;
-    };
+    }) | undefined;
+    if (!originalRequest) return Promise.reject(error);
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const requestPath = originalRequest.url?.split("?", 1)[0];
+    const isSignInRequest = requestPath === "/auth/login" ||
+      requestPath === "/auth/register" || requestPath?.startsWith("/auth/oauth/");
+
+    if (error.response?.status === 401 && !originalRequest._retry && !isSignInRequest) {
       const refreshToken = getRefreshToken();
 
       if (!refreshToken) {
