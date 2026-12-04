@@ -13,6 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useHistory } from "@/hooks/useHistory";
+import { BrandMark } from "@/components/shared/BrandMark";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -123,9 +124,7 @@ export function HomePage() {
       <header className="city-topbar sticky top-0 z-30 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.9)] backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="QalaMap — главная">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--primary))] text-white">
-              <MapPin className="h-4 w-4" />
-            </span>
+            <BrandMark className="h-8 w-8 shrink-0" />
             <span className="city-brand-text truncate text-sm font-semibold tracking-tight">QalaMap <span className="hidden font-normal text-[hsl(var(--muted-foreground))] sm:inline">Astana</span></span>
           </Link>
 

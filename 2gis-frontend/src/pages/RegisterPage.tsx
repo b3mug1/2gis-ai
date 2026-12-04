@@ -2,11 +2,12 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { authService } from "@/services/authService";
-import { MapPin, ArrowRight, Lock, Mail, User } from "lucide-react";
+import { ArrowRight, Lock, Mail, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BrandMark } from "@/components/shared/BrandMark";
 
 const GoogleIcon = () => (
   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
@@ -96,9 +97,7 @@ export function RegisterPage() {
           aria-label="QalaMap — главная"
           className="mx-auto mb-6 inline-flex items-center gap-2.5"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">
-            <MapPin className="h-4 w-4" />
-          </span>
+          <BrandMark className="h-9 w-9 shrink-0" />
           <span className="text-sm font-semibold tracking-tight text-[hsl(var(--foreground))]">QalaMap <span className="font-normal text-[hsl(var(--muted-foreground))]">Astana</span></span>
         </Link>
         <h1 className="text-2xl font-semibold tracking-[-0.035em] text-[hsl(var(--foreground))]">

@@ -5,7 +5,6 @@ import {
   History,
   Home,
   LogOut,
-  MapPin,
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
@@ -18,6 +17,7 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { toast } from "@/components/ui/toaster";
 import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/shared/BrandMark";
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
@@ -62,9 +62,7 @@ export function Sidebar() {
             collapsed && "mx-auto justify-center"
           )}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-2xs">
-            <MapPin className="h-4 w-4" />
-          </div>
+          <BrandMark className="h-8 w-8 shrink-0" />
 
           {!collapsed && (
             <div className="flex flex-col min-w-0">

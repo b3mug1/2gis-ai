@@ -11,6 +11,7 @@ import { FilterPanel, SearchFilters } from "@/components/chat/FilterPanel";
 import { MapView } from "@/components/map/MapView";
 import { PlaceComparisonModal } from "@/components/compare/PlaceComparisonModal";
 import { ThemeSwitcher } from "@/components/shared/ThemeSwitcher";
+import { BrandMark } from "@/components/shared/BrandMark";
 import { useAuth } from "@/features/auth/AuthContext";
 import { searchService } from "@/services/searchService";
 import { Button } from "@/components/ui/button";
@@ -265,9 +266,7 @@ export function ChatPage() {
     <div className="flex h-dvh flex-col overflow-hidden bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <header className="city-topbar z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--card)/0.94)] px-4 backdrop-blur-xl sm:px-6">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="QalaMap — главная">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--primary))] text-white">
-            <MapIcon className="h-4 w-4" />
-          </span>
+          <BrandMark className="h-8 w-8 shrink-0" />
           <span className="city-brand-text truncate text-sm font-semibold tracking-tight">QalaMap <span className="hidden font-normal text-[hsl(var(--muted-foreground))] sm:inline">Astana</span></span>
         </Link>
         <nav className="flex shrink-0 items-center gap-1 sm:gap-2" aria-label="Основная навигация">

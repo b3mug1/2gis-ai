@@ -26,9 +26,10 @@ body.light,
   --input: 214 18% 90%;
   --sidebar-bg: 0 0% 100%;
 
-  --primary: 221 83% 53%;              /* #2563EB Cobalt Accent */
+  --primary: 190 88% 31%;              /* Kazakhstan sky turquoise */
   --primary-foreground: 0 0% 100%;
-  --ring: 221 83% 53%;
+  --ring: 190 88% 31%;
+  --brand-gold: 43 87% 65%;
 
   --font-sans:
     "Onest",
@@ -76,9 +77,10 @@ body[data-theme="dark"],
   --input: 217 33% 19%;
   --sidebar-bg: 222 47% 7%;
 
-  --primary: 217 91% 60%;              /* #3B82F6 */
-  --primary-foreground: 0 0% 100%;
-  --ring: 217 91% 60%;
+  --primary: 190 90% 56%;              /* Lit steppe sky */
+  --primary-foreground: 222 47% 6%;
+  --ring: 190 90% 56%;
+  --brand-gold: 43 87% 68%;
 }
 
 :root.dark.low-light,
@@ -100,8 +102,9 @@ body[data-theme="dark"][data-low-light="true"],
   --border: 240 5% 13%;
   --input: 240 5% 13%;
   --sidebar-bg: 0 0% 0%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 190 90% 56%;
+  --primary-foreground: 222 47% 6%;
+  --brand-gold: 43 87% 68%;
 }
 
 @theme {

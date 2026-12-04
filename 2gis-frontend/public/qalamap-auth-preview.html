@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#05070d" />
     <meta name="description" content="QalaMap authentication screen preview." />
     <title>QalaMap · Sign in</title>
+    <link rel="icon" type="image/svg+xml" href="/qalamap-mark.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet" />
@@ -20,8 +21,8 @@
         --muted: #9297a3;
         --line: rgba(255, 255, 255, 0.09);
         --panel: #111319;
-        --green: #00ffa3;
-        --focus: #7ceac2;
+        --focus: #78dce0;
+        --gold: #f2c55b;
       }
 
       *,
@@ -72,9 +73,9 @@
         opacity: 0.8;
         filter: blur(70px) saturate(112%);
         background:
-          radial-gradient(ellipse 35% 35% at 29% 31%, rgba(0, 255, 163, 0.22), transparent 78%),
-          radial-gradient(ellipse 41% 34% at 72% 28%, rgba(0, 194, 255, 0.2), transparent 76%),
-          radial-gradient(ellipse 30% 38% at 55% 10%, rgba(124, 58, 237, 0.2), transparent 79%);
+          radial-gradient(ellipse 35% 35% at 29% 31%, rgba(21, 190, 194, 0.22), transparent 78%),
+          radial-gradient(ellipse 41% 34% at 72% 28%, rgba(0, 174, 210, 0.2), transparent 76%),
+          radial-gradient(ellipse 30% 38% at 55% 10%, rgba(242, 197, 91, 0.13), transparent 79%);
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.88) 37%, transparent 100%);
         mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.88) 37%, transparent 100%);
       }
@@ -90,14 +91,14 @@
         opacity: 0.62;
         transform: rotate(-9deg) scale(1.1);
         background:
-          radial-gradient(ellipse 22% 50% at 22% 38%, rgba(0, 255, 163, 0.17), transparent 75%),
-          radial-gradient(ellipse 24% 52% at 77% 23%, rgba(0, 194, 255, 0.15), transparent 76%);
+          radial-gradient(ellipse 22% 50% at 22% 38%, rgba(21, 190, 194, 0.17), transparent 75%),
+          radial-gradient(ellipse 24% 52% at 77% 23%, rgba(0, 174, 210, 0.15), transparent 76%);
       }
 
       .aurora::after {
         opacity: 0.45;
         transform: rotate(13deg) scale(1.15);
-        background: radial-gradient(ellipse 43% 23% at 49% 40%, rgba(124, 58, 237, 0.16), transparent 78%);
+        background: radial-gradient(ellipse 43% 23% at 49% 40%, rgba(242, 197, 91, 0.11), transparent 78%);
       }
 
       .stars {
@@ -348,7 +349,7 @@
       .field input:focus {
         border-color: rgba(124, 234, 194, 0.72);
         background: #141720;
-        box-shadow: 0 0 0 3px rgba(0, 255, 163, 0.09);
+        box-shadow: 0 0 0 3px rgba(67, 196, 208, 0.14);
       }
 
       .field input[aria-invalid="true"] {
@@ -546,9 +547,12 @@
       <main class="auth-shell" aria-labelledby="brand-name">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none">
-              <path d="M5 18.5 8.2 6l7.6 12.5L19 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="12" cy="12" r="2.05" fill="#00ffa3" />
+            <svg width="30" height="30" viewBox="0 0 48 48" fill="none">
+              <circle cx="21.5" cy="20.8" r="13.1" stroke="#43C4D0" stroke-width="2.8" />
+              <path d="m30.8 30.2 7 7" stroke="#F2C55B" stroke-width="3.4" stroke-linecap="round" />
+              <circle cx="21.5" cy="17.2" r="2.8" fill="#F2C55B" />
+              <path d="M11.8 25.9c2.6-1.8 5.8-2.7 9.7-2.7 3.8 0 7 .9 9.7 2.7" stroke="#A3E6DF" stroke-width="1.9" stroke-linecap="round" />
+              <path d="M14.5 29.2c2.1-1.1 4.5-1.7 7-1.7 2.6 0 5 .6 7.1 1.7" stroke="#43C4D0" stroke-opacity=".68" stroke-width="1.5" stroke-linecap="round" />
             </svg>
           </div>
           <h1 class="brand-name" id="brand-name">QalaMap</h1>

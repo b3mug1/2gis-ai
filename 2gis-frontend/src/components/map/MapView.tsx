@@ -135,7 +135,7 @@ export function MapView({ places, center, selectedPlaceId, onSelectPlace, active
               ${place.rating ? `<span style="font-size:12px;font-weight:600;color:#111827;">★ ${place.rating.toFixed(1)}</span>` : "<span></span>"}
               <button
                 onclick="window.__2gisBuildRoute && window.__2gisBuildRoute('${safePlaceId}')"
-                style="background:#2563EB;color:#FFFFFF;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;"
+                style="background:#0A7D95;color:#FFFFFF;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;"
               >
                 Маршрут
               </button>
