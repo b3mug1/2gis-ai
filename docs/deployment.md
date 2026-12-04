@@ -21,3 +21,20 @@ docker compose up --build
 - Run Alembic migrations before deploying the API.
 - Put the service behind a reverse proxy with TLS termination.
 - Rotate JWT and API keys periodically.
+
+## GitHub Actions deployment
+
+Pushes to `master` run backend formatting, lint, tests, and a frontend production build. A
+successful run deploys the exact commit to the production EC2 instance and verifies the public
+health endpoint. Pull requests run checks but do not deploy.
+
+Configure these repository settings under **Settings → Secrets and variables → Actions**:
+
+- Secret `QALAMAP_DEPLOY_KEY`: the dedicated SSH private key used by the deployment workflow.
+- Variable `QALAMAP_DEPLOY_KNOWN_HOST`: the pinned `ssh-ed25519` known-hosts line for the EC2
+  host.
+
+The matching public key on EC2 is restricted to the root-owned `/usr/local/sbin/qalamap-deploy`
+receiver. It accepts a Git archive over standard input, rejects unsafe paths and environment files,
+then runs the deployment script from that commit. The instance's `.env` file and persistent database
+volumes are not included in the deployment archive.

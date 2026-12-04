@@ -24,9 +24,7 @@ class OAuthProviderService:
         }
         if origin not in allowed_origins:
             raise AuthenticationError("OAuth redirect_uri origin is not allowed")
-        if not (
-            parsed.path.startswith("/callback/") or parsed.path.startswith("/auth/callback/")
-        ):
+        if not (parsed.path.startswith("/callback/") or parsed.path.startswith("/auth/callback/")):
             raise AuthenticationError("Invalid OAuth callback path")
         return redirect_uri.strip()
 

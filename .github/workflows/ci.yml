@@ -1,8 +1,15 @@
 name: ci
 
+concurrency:
+  group: qalamap-production-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -19,6 +26,17 @@ jobs:
       - name: Sync dependencies
         run: uv sync --all-extras --dev
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: 2gis-frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: 2gis-frontend
+        run: npm ci && npm run build
+
       - name: Format check
         run: uv run ruff format --check
 
@@ -26,4 +44,55 @@ jobs:
         run: uv run ruff check
 
       - name: Tests
-        run: uv run pytest
+        run: uv run pytest
+  deploy:
+    name: Deploy production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out deployed commit
+        uses: actions/checkout@v4
+
+      - name: Configure pinned SSH access
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.QALAMAP_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOST: ${{ vars.QALAMAP_DEPLOY_KNOWN_HOST }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_KNOWN_HOST"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/qalamap_deploy"
+          chmod 600 "$HOME/.ssh/qalamap_deploy"
+          printf '%s\n' "$DEPLOY_KNOWN_HOST" > "$HOME/.ssh/known_hosts"
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy source and rebuild services
+        env:
+          DEPLOY_HOST: 52.28.115.248
+          DEPLOY_USER: ubuntu
+        run: |
+          set -euo pipefail
+          git archive --format=tar "$GITHUB_SHA" |
+            ssh -T -i "$HOME/.ssh/qalamap_deploy" \
+              -o BatchMode=yes \
+              -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+              "$DEPLOY_USER@$DEPLOY_HOST" deploy
+
+      - name: Verify production health
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            if curl --fail --silent --show-error --max-time 10 https://maps.b3mug1.dev/api/health \
+              | grep -q '"status":"ok"'; then
+              curl --fail --silent --show-error --max-time 10 https://maps.b3mug1.dev/qalamap-mark.svg >/dev/null
+              echo "Production is healthy at $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Production health check failed after deployment" >&2
+          exit 1

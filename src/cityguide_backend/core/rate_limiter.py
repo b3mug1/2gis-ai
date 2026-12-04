@@ -12,6 +12,17 @@ from cityguide_backend.infrastructure.cache.redis import RedisCache
 
 _AUTH_PATHS = {"/auth/login", "/auth/register", "/auth/refresh"}
 _AUTH_RATE_LIMIT = 10
+_TRUSTED_PROXY_NETWORKS = tuple(
+    ipaddress.ip_network(cidr)
+    for cidr in (
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "127.0.0.0/8",
+        "::1/128",
+        "fc00::/7",
+    )
+)
 
 
 def _is_trusted_proxy(ip_str: str | None) -> bool:
@@ -19,7 +30,10 @@ def _is_trusted_proxy(ip_str: str | None) -> bool:
         return False
     try:
         addr = ipaddress.ip_address(ip_str)
-        return addr.is_private or addr.is_loopback
+        return any(
+            addr.version == network.version and addr in network
+            for network in _TRUSTED_PROXY_NETWORKS
+        )
     except ValueError:
         return False
 

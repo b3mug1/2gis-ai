@@ -60,10 +60,10 @@ async def test_get_oauth_url() -> None:
         session=session, users=users, refresh_tokens=refresh_tokens, settings=settings
     )
 
-    google_url = service.get_oauth_url("google", "http://localhost:7000/callback/google")
+    google_url = await service.get_oauth_url("google", "http://localhost:7000/callback/google")
     assert "google-id-123" in google_url
     assert "accounts.google.com" in google_url
 
-    github_url = service.get_oauth_url("github", "http://localhost:7000/callback/github")
+    github_url = await service.get_oauth_url("github", "http://localhost:7000/callback/github")
     assert "github-id-456" in github_url
     assert "github.com" in github_url
